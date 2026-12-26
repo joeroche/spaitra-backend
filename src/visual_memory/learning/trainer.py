@@ -82,7 +82,6 @@ class ProjectionTrainer:
         if n == 0:
             return 0.0
 
-        # linear recency weights: oldest=0.5, newest=1.0
         weights = [0.5 + 0.5 * i / max(n - 1, 1) for i in range(n)]
 
         final_loss = 0.0

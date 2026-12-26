@@ -1,15 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Migrate core runtime to Python 3.12 so SQLCipher bindings can be enabled.
-# This script does not touch venv-ocr and does not delete the previous venv-core.
-#
-# Usage:
-#   sudo bash deploy/migrate_core_to_py312.sh /opt/spaitra/backend-copy
-#
-# Prereqs:
-#   - python3.12, python3.12-venv, python3.12-dev installed on host
-#   - libsqlcipher-dev installed
 
 REPO_ROOT="${1:-/opt/spaitra/backend-copy}"
 ENV_FILE="/opt/spaitra/.env"

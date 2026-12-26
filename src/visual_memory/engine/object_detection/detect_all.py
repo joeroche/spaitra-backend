@@ -13,8 +13,6 @@ from PIL import Image
 
 from visual_memory.config import Settings
 
-# Resolved once at import time; always points to the .pt next to this file,
-# regardless of the working directory the process was started from.
 _DEFAULT_MODEL = str(Path(__file__).parent / "yoloe-26l-seg-pf.pt")
 _defaults = Settings()
 
@@ -46,7 +44,6 @@ class YoloeDetector:
                 f"Please ensure the model file is in the correct location."
             )
         
-        # ultralytics auto-selects device: CUDA > MPS > CPU. No explicit device arg needed.
         self.prompt_free_model = YOLOE(prompt_free_model_path)
         self.confidence_threshold = confidence_threshold
         self.intersection_threshold = intersection_threshold

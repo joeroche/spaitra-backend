@@ -33,7 +33,6 @@ YOLOE_URL = (
 )
 YOLOE_FILE = "yoloe-26l-seg-pf.pt"
 
-# Must match settings.py
 CLIP_MODEL = "openai/clip-vit-base-patch32"
 DINOV3_MODEL = "facebook/dinov3-vitl16-pretrain-lvd1689m"
 GDINO_MODEL = "IDEA-Research/grounding-dino-base"
@@ -146,7 +145,7 @@ def _pull_ollama_model():
             capture_output=False,
             check=True,
         )
-        _ = result  # pull prints its own progress
+        _ = result
         print(f"  -> {OLLAMA_MODEL} ready")
     except subprocess.CalledProcessError as exc:
         print(f"  WARNING: ollama pull failed: {exc}\n  The API will degrade to embedding-only search.")

@@ -42,9 +42,6 @@ def _normalize_kind_and_level(row: dict) -> Optional[Tuple[str, float]]:
     except (TypeError, ValueError):
         return None
 
-    # Backward compatibility:
-    # - create_degraded historically emitted "compression" + "degradation_param"
-    # - degradation_curves historically consumed "brightness" + "degradation_level"
     if raw_kind == "compression":
         return "brightness", level / 100.0
     if raw_kind in _KINDS:

@@ -22,7 +22,7 @@ class PerformanceConfig:
     Values here document what each mode means to the pipeline.
     """
     depth_enabled: bool
-    target_latency: float  # seconds (advisory; pipeline does not enforce)
+    target_latency: float
     vlm_enabled: bool
     vlm_timeout_seconds: float
 
@@ -51,7 +51,6 @@ class PerformanceConfig:
         return _MAP[mode]
 
 
-# Valid values for button_layout (stub - mobile UI not yet shipped)
 _BUTTON_LAYOUTS = {"default", "swapped"}
 
 
@@ -63,18 +62,11 @@ class UserSettings:
     Persisted as JSON at data/user_settings.json by default.
     """
 
-    # -- visible settings (shown in app Settings screen) ----------------
     performance_mode: PerformanceMode = PerformanceMode.BALANCED
-    voice_speed: float = 1.0          # 0.5 (slow) - 2.0 (fast)
+    voice_speed: float = 1.0
 
-    # -- advanced settings (collapsed by default in UI) -----------------
-    learning_enabled: bool = True       # collect feedback + improve with use
+    learning_enabled: bool = True
 
-    # -- accessibility stub (not yet exposed in UI) ---------------------
-    # Controls physical button positions on the home screen.
-    # "default" = scan left / remember right.
-    # "swapped" = remember left / scan right.
-    # Extend this field when the mobile layout ships.
     button_layout: str = "default"
 
     def get_performance_config(self) -> PerformanceConfig:
@@ -112,7 +104,6 @@ class UserSettings:
             "voice_speed": self.voice_speed,
             "learning_enabled": self.learning_enabled,
             "button_layout": self.button_layout,
-            # read-only derived fields (informational for client)
             "performance_config": {
                 "depth_enabled": cfg.depth_enabled,
                 "target_latency": cfg.target_latency,

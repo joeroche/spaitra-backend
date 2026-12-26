@@ -417,7 +417,6 @@ def _test_teach_scan_ask_cycle(cfg: dict, assets: dict) -> None:
         ws.emit_audio(assets["audio_scan"], image_bytes=assets["scan_image"])
         trans = ws.wait_event("transcription", marker, cfg["event_timeout"])
         assert trans is not None, "cycle scan missing transcription"
-        # Validate context metadata is present (should be idle_home in initial state)
         trans_payload = trans.get("data") or {}
         assert trans_payload.get("context_policy"), "transcription missing context_policy"
         assert trans_payload.get("context_state_id"), "transcription missing context_state_id"
@@ -451,7 +450,6 @@ def _test_teach_scan_ask_cycle(cfg: dict, assets: dict) -> None:
         ws.emit_audio(assets["audio_ask"])
         trans = ws.wait_event("transcription", marker, cfg["event_timeout"])
         assert trans is not None, "cycle ask missing transcription"
-        # Validate context metadata is still present
         trans_payload = trans.get("data") or {}
         assert trans_payload.get("context_policy"), "transcription missing context_policy in ask"
         assert _wait_any_event(ws, marker, cfg["event_timeout"], {"action_result", "tts", "error"}) is not None
@@ -474,12 +472,10 @@ def _test_transcription_metadata(cfg: dict, assets: dict) -> None:
         payload = trans.get("data") or {}
         assert isinstance(payload.get("text"), str), "transcription.text missing"
         
-        # Validate context metadata presence and values
         context_policy = payload.get("context_policy")
         context_state_id = payload.get("context_state_id")
         assert context_policy, "transcription.context_policy missing"
         assert context_state_id, "transcription.context_state_id missing"
-        # In idle state (initial connection), expect idle_home policy
         assert context_policy == "idle_home" or context_policy in ["focused_item_scan_browse", "awaiting_location_capture"], \
             f"unexpected context_policy: {context_policy}"
         assert context_state_id in ["idle", "focused_on_item", "awaiting_location"], \
@@ -514,10 +510,8 @@ def _test_describe_control_context(cfg: dict, assets: dict) -> None:
 
         marker = ws.mark()
         ws.emit_audio(describe_audio, image_bytes=assets["scan_image"])
-        # Wait for either tts (with narration), action_result (with description), or error
         event = _wait_any_event(ws, marker, cfg["event_timeout"], {"tts", "action_result", "error"})
         assert event is not None, "describe with image missing response event"
-        # If tts event, validate narration is present (full-scene or target describe)
         if event.get("name") == "tts":
             tts_payload = event.get("data") or {}
             narration = tts_payload.get("narration", "")
@@ -528,14 +522,11 @@ def _test_describe_control_context(cfg: dict, assets: dict) -> None:
 
 def _test_focused_mode_voice_feedback(cfg: dict, assets: dict) -> None:
     """Validate focused-mode positive feedback via voice channel (new UX)."""
-    # This test validates the voice-based feedback feature mentioned in context.
-    # It complements the REST-based feedback tested in _test_teach_scan_ask_cycle.
     ws = WsRecorder(cfg["base_url"], cfg["api_key"], cfg["connect_timeout"])
     try:
         ws.connect()
         ws.wait_event("tts", 0, cfg["event_timeout"])
 
-        # Perform a scan to establish focused state (simulates finding an item)
         marker = ws.mark()
         ws.emit_audio(assets["audio_scan"], image_bytes=assets["scan_image"])
         step_timeout = max(cfg["event_timeout"], 90.0)
@@ -548,16 +539,11 @@ def _test_focused_mode_voice_feedback(cfg: dict, assets: dict) -> None:
         )
         assert scan_result is not None, "scan missing action_result"
         
-        # Now simulate focused mode positive feedback via voice ("right" or "correct")
-        # Note: Full implementation would require entering focused_on_item mode,
-        # which may require additional setup depending on scan results.
-        # For now, this validates the transcription metadata chain.
         marker = ws.mark()
-        ws.emit_audio(assets["audio_ask"])  # Emit ask (could be any command)
+        ws.emit_audio(assets["audio_ask"])
         trans = ws.wait_event("transcription", marker, cfg["event_timeout"])
         assert trans is not None, "feedback cycle missing transcription"
         trans_payload = trans.get("data") or {}
-        # Verify metadata is present for all transcriptions
         assert trans_payload.get("context_policy"), "transcription missing context_policy in feedback cycle"
         assert trans_payload.get("context_state_id"), "transcription missing context_state_id in feedback cycle"
     finally:

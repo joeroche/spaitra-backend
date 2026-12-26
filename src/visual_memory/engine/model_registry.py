@@ -9,9 +9,6 @@ _log = get_logger(__name__)
 
 
 class ModelRegistry:
-    # Lazy-loading store for all shared ML models.
-    # One module-level instance (registry) is shared across all pipelines in the process.
-    # Flask startup: call registry.preload() to avoid first-request latency.
 
     def __init__(self):
         self._img_embedder    = None
@@ -230,7 +227,6 @@ class ModelRegistry:
         )
 
     def preload(self, depth: bool = False) -> None:
-        # Eagerly load all models. Call at Flask startup to avoid first-request latency.
         _ = self.img_embedder
         if _settings.enable_ocr:
             _ = self.text_embedder

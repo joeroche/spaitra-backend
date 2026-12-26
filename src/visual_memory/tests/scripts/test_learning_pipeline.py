@@ -115,7 +115,6 @@ def test_apply_head_blending_ramp_power_curve():
     out_lin = pipeline._apply_head(emb)
     sim_lin = F.cosine_similarity(emb, out_lin).item()
 
-    # power=2 should ramp more slowly than linear at midpoint, so output stays closer to input
     assert sim_pow2 > sim_lin
 
 
@@ -180,7 +179,6 @@ def _seed_feedback_pair(scan_id: str, label: str, seed: int) -> None:
 def test_feedback_retrain_settings_flow():
     import visual_memory.api.pipelines as _pm
 
-    # Enable deterministic quick training for test
     resp = client.patch(
         "/settings",
         json={
@@ -228,7 +226,6 @@ def test_feedback_retrain_settings_flow():
     assert settings_data.get("head_trained") is True
     assert settings_data.get("projection_head_weight") == 0.5
 
-    # confirm persisted projection head exists in DB
     assert _pm._database.load_projection_head() is not None
 
 

@@ -108,9 +108,8 @@ def test_clear_items_independence():
     db.add_sighting(label="wallet", direction="ahead", distance_ft=2.0, similarity=0.5, room_name="kitchen", timestamp=time.time())
     db.clear_items()
     assert db.get_all_items() == []
-    # sightings should be independent
     rows = db.get_labels_last_seen_in_room("kitchen")
-    assert len(rows) >= 0  # sightings table not cleared
+    assert len(rows) >= 0
 
 
 def test_save_load_ml_settings():

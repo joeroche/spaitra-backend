@@ -31,8 +31,6 @@ pillow_heif.register_heif_opener()
 _settings = Settings()
 _log = get_logger(__name__)
 
-# Reformulated prompts tried in order when initial detection returns nothing.
-# {prompt} is substituted with the user's original label.
 _SECOND_PASS_TEMPLATES = [
     "a {prompt}",
     "{prompt} object",
@@ -40,9 +38,7 @@ _SECOND_PASS_TEMPLATES = [
 ]
 
 
-# image quality helpers
 
-# detection quality helpers
 
 def _score_quality(score: float, avg_conf: Optional[float]) -> str:
     """
@@ -132,7 +128,6 @@ def _check_alias_warning(
     ]
 
 
-# pipeline
 
 class RememberPipeline:
     def __init__(self):
@@ -352,7 +347,6 @@ class RememberPipeline:
         image_path = Path(image_path)
         image = load_image(str(image_path))
 
-        # Darkness check - must come before any detection attempt
         lum = mean_luminance(image)
         if lum < _settings.darkness_threshold:
             _log.info({
@@ -375,11 +369,9 @@ class RememberPipeline:
                 "result": None,
             }
 
-        # Sharpness check on the full image (before detection / crop)
         blur = blur_score(image)
         is_blurry = blur < _settings.blur_sharpness_threshold
 
-        # Detection with optional second pass
         stage_start = time.monotonic()
         detection, second_pass_prompt = self._detect_with_fallback(image, prompt)
         timing["detect_ms"] = round((time.monotonic() - stage_start) * 1000)
@@ -406,12 +398,9 @@ class RememberPipeline:
             }
 
         box = detection["box"]
-        # Always use the user's original prompt as the canonical label so that
-        # second-pass reformulations ("a wallet") don't pollute the stored name.
         label = prompt
         score = detection["score"]
 
-        # Crop detected region, then refine using scan-like detector crop policy.
         fallback_crop = crop_object(image, box)
         refined_crop, refined_box, refined = refine_crop_with_scan_detector(
             image,
@@ -420,13 +409,10 @@ class RememberPipeline:
         )
         cropped = refined_crop if refined else fallback_crop
 
-        # Create image embedding
         stage_start = time.monotonic()
         embedding = self.img_embedder.embed(cropped)
         timing["embed_ms"] = round((time.monotonic() - stage_start) * 1000)
 
-        # OCR: extract text from the crop (skipped if enable_ocr=False or below
-        # text likelihood threshold - saves 3-18s per image on plain objects)
         text_likelihood = estimate_text_likelihood(cropped)
         ocr_text = ""
         ocr_confidence = 0.0
@@ -465,7 +451,6 @@ class RememberPipeline:
             "has_text_embedding": text_embedding is not None,
         })
 
-        # Build combined embedding (image + text) for consistent matching
         combined = make_combined_embedding(
             embedding,
             text_embedding,
@@ -478,9 +463,6 @@ class RememberPipeline:
         if self.text_embedder is not None:
             label_embedding = self.text_embedder.embed_text(label)
 
-        # Check for near-duplicate labels before writing.
-        # Warns when the new embedding is too close to an existing different label
-        # (duplicate teach, same item stored under two names, or genuinely similar objects).
         existing_items = self.db.get_all_items()
         alias_warnings = _check_alias_warning(combined, label, existing_items)
         if alias_warnings:
@@ -490,7 +472,6 @@ class RememberPipeline:
                 "similar_labels": alias_warnings,
             })
 
-        # Query historical average BEFORE writing the new item
         avg_conf = self.db.get_label_avg_confidence(label)
 
         db_t0 = time.monotonic()

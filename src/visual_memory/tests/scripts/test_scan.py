@@ -22,9 +22,9 @@ pillow_heif.register_heif_opener()
 from visual_memory.utils import load_image
 from visual_memory.pipelines.scan_mode.pipeline import ScanPipeline
 
-_SCRIPTS_DIR = Path(__file__).resolve().parent   # tests/scripts/
-_TESTS_DIR = _SCRIPTS_DIR.parent                 # tests/
-_PROJECT_ROOT = _TESTS_DIR.parents[2]            # project root
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+_TESTS_DIR = _SCRIPTS_DIR.parent
+_PROJECT_ROOT = _TESTS_DIR.parents[2]
 
 DEFAULT_DB_PATH = _PROJECT_ROOT / "data" / "memory.db"
 FOCAL_LENGTH_PX_IPHONE15 = 3094.0

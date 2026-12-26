@@ -83,7 +83,6 @@ TEST_FORMAT = os.environ.get("TEST_FORMAT", "")
 TEST_BASE_URL = os.environ.get("TEST_BASE_URL", "").rstrip("/")
 
 
-# Output helpers
 
 _G = "\033[32m"
 _R = "\033[31m"
@@ -91,7 +90,6 @@ _B = "\033[1m"
 _X = "\033[0m"
 
 
-# Stubs
 
 class StubTextEmbedder:
     """Deterministic text embedder - no model loading."""
@@ -294,7 +292,6 @@ class StubFeedbackStore:
         }
 
 
-# Embedding helpers
 
 def make_embedding(seed: int = 0, dim: int = 1536) -> torch.Tensor:
     """Return a deterministic normalized embedding."""
@@ -307,7 +304,6 @@ def make_text_embedding(seed: int = 0) -> torch.Tensor:
     return make_embedding(seed, dim=512)
 
 
-# App factory
 
 def make_test_app(blueprints: list, db_path: str = None, seed_fn: Callable = None):
     """
@@ -367,7 +363,6 @@ def make_test_app(blueprints: list, db_path: str = None, seed_fn: Callable = Non
     def cleanup():
         import shutil
         shutil.rmtree(tmp_dir, ignore_errors=True)
-        # reset pipelines module so next test gets a clean slate
         _pm._database = None
         _pm._scan_pipeline = None
         _pm._remember_pipeline = None
@@ -510,7 +505,6 @@ def _make_remote_client() -> _RemoteClient:
     return _RemoteClient(TEST_BASE_URL, api_key)
 
 
-# TestRunner
 
 class TestRunner:
     """Collects test results, prints summary, returns exit code."""
@@ -589,7 +583,6 @@ class TestRunner:
         return 0 if failed == 0 else 1
 
 
-# Assertion helpers
 
 def assert_status(resp, expected: int) -> None:
     code = resp.status_code
@@ -610,7 +603,6 @@ def assert_narration_present(resp) -> None:
     assert narration and isinstance(narration, str), f"narration missing or empty: {data}"
 
 
-# DB seeding helpers
 
 def seed_item(db, label: str, ocr_text: str = "", room_name: str = None, emb_seed: int = 0) -> None:
     """Insert a taught item and a sighting into a DatabaseStore."""

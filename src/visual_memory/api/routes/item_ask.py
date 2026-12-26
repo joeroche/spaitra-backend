@@ -37,7 +37,6 @@ _log = get_logger(__name__)
 
 item_ask_bp = Blueprint("item_ask", __name__)
 
-# Keyword patterns used as fallback when Ollama is unavailable
 _INTENT_PATTERNS: list[tuple[str, re.Pattern]] = [
     ("ocr_question", re.compile(r"\b(?:who|when|how much|total|amount|date)\b.*\b(?:written|text|receipt|document|say|says)\b", re.IGNORECASE)),
     ("question", re.compile(r"\b(what color|how many|is there|can you see|does it have)\b", re.IGNORECASE)),
@@ -137,7 +136,6 @@ def process_item_ask_request(
 
     db = get_database()
 
-    # read_ocr / export_ocr
     if resolved_intent in ("read_ocr", "export_ocr"):
         rows = db.get_items_metadata(label=label)
         item = rows[0] if rows else {}

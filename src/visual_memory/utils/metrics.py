@@ -53,7 +53,6 @@ def collect_system_metrics() -> dict:
     except Exception:
         pass
 
-    # psutil.sensors_temperatures() is Linux-only; returns None or {} on macOS/Windows.
     try:
         import psutil
         temps = psutil.sensors_temperatures()

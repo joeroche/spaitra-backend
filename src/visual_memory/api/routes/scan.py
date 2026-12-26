@@ -40,7 +40,6 @@ def process_scan_request(image_file, focal_length_raw: str = "") -> tuple[dict, 
         crop_path = None
         crop = pipeline.get_cached_crop(scan_id, i)
         if crop is not None:
-            # Save matched crops for later sightings review in the app.
             _SCANS_DIR.mkdir(exist_ok=True)
             crop_path = str(_SCANS_DIR / f"{scan_id}_{i}.jpg")
             crop.save(crop_path, format="JPEG", quality=85)

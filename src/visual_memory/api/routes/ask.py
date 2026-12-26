@@ -110,7 +110,6 @@ def process_ask_query(raw_query, state_context: dict | None = None) -> tuple[dic
     search_term = query
     strategies_tried: list[str] = []
 
-    # Step 1: LLM query extraction as preprocessing (when enabled)
     if settings.llm_query_fallback_enabled:
         extracted = extract_search_term(
             query,
@@ -123,7 +122,6 @@ def process_ask_query(raw_query, state_context: dict | None = None) -> tuple[dic
             if extracted.lower() != query.lower():
                 ollama_used = True
 
-    # Step 2: exact label match on preprocessed term
     rows = db.get_sightings(label=search_term, limit=1)
     strategies_tried.append("exact")
     if rows:
@@ -138,7 +136,6 @@ def process_ask_query(raw_query, state_context: dict | None = None) -> tuple[dic
         "strategies_tried": strategies_tried,
     })
 
-    # Step 3: complexity classification and primary strategy
     document_query = is_document_query(query) or is_document_query(search_term)
     primary_strategy = "document_semantic" if document_query else "fuzzy_label"
     fallback_strategy = "fuzzy_label" if document_query else "document_semantic"
@@ -183,7 +180,6 @@ def process_ask_query(raw_query, state_context: dict | None = None) -> tuple[dic
                 matched_by = "fuzzy_label"
                 rows = db.get_sightings(label=matched_label, limit=1)
 
-    # Step 4: cross-strategy fallback
     if not rows:
         if fallback_strategy == "document_semantic":
             ocr_scored = _ocr_content_match_scored(search_term, settings.text_similarity_threshold)

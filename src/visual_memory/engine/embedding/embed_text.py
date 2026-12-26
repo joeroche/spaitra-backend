@@ -56,7 +56,7 @@ class CLIPTextEmbedder:
         Returns:
             Embedding tensor of shape (1, 512)
         """
-        CHUNK = 75  # content tokens per chunk (77 - 2 special tokens)
+        CHUNK = 75
 
         raw = self.tokenizer(
             [text], return_tensors="pt", padding=False,

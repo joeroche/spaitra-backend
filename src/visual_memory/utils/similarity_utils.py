@@ -70,7 +70,6 @@ def find_match_dynamic_threshold(
     if not database_embeddings:
         return None, 0.0, 0.0
 
-    # Compute per-exemplar similarities grouped by label.
     by_label: Dict[str, Any] = {}
     for label, db_embedding in database_embeddings:
         threshold = float(threshold_for_path(label))

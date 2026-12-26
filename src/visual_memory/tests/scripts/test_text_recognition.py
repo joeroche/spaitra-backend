@@ -20,8 +20,8 @@ from visual_memory.engine.embedding import CLIPTextEmbedder
 from visual_memory.utils import load_image
 
 
-SCRIPTS_DIR = Path(__file__).resolve().parent   # tests/scripts/
-TESTS_DIR = SCRIPTS_DIR.parent                  # tests/
+SCRIPTS_DIR = Path(__file__).resolve().parent
+TESTS_DIR = SCRIPTS_DIR.parent
 INPUT_DIR = TESTS_DIR / "input_images"
 DEFAULT_IMAGE = INPUT_DIR / "magnesium.heic"
 
@@ -36,7 +36,6 @@ def run_text_recognition_tests(image_path: Path) -> dict:
 
     image = load_image(str(image_path))
 
-    # Test 1: TextRecognizer
     try:
         recognizer = TextRecognizer()
         ocr = recognizer.recognize(image)
@@ -50,7 +49,6 @@ def run_text_recognition_tests(image_path: Path) -> dict:
         results["errors"].append(f"TextRecognizer: {e}")
         return results
 
-    # Test 2: CLIPTextEmbedder text embedding
     try:
         embedder = CLIPTextEmbedder()
         sample_text = ocr["text"] if ocr["text"] else "test document"

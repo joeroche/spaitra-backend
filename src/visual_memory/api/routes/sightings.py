@@ -7,8 +7,6 @@ from ._json_utils import read_json_dict
 
 sightings_bp = Blueprint("sightings", __name__)
 
-# Prefixes stripped before storing room names so that natural speech variants
-# ("in the kitchen", "the kitchen", "my bedroom") all normalize to the same key.
 _ROOM_PREFIX = re.compile(
     r"^(in (the|my) |the |my )",
     re.IGNORECASE,

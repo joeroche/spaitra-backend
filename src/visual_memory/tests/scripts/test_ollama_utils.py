@@ -165,9 +165,6 @@ def test_circuit_breaker_opens_after_threshold():
         calls.append(1)
         raise Exception("ollama down")
 
-    # Trigger enough failures to open the breaker.
-    # _cb_record_failure is called inside _chat_raw on each exception.
-    # We'll simulate by calling _cb_record_failure directly.
     for _ in range(_ou._CB_FAILURE_THRESHOLD):
         _ou._cb_record_failure()
 
@@ -181,7 +178,6 @@ def test_circuit_breaker_cooldown_resets():
         _ou._cb_record_failure()
     assert _ou._cb_is_open() is True
 
-    # Simulate cooldown elapsed
     with _ou._cb_lock:
         _ou._cb_state["opened_at"] = time.time() - _ou._CB_COOLDOWN_SECONDS - 1
 
@@ -204,14 +200,12 @@ def test_circuit_breaker_open_returns_none():
     _reset_cb()
     for _ in range(_ou._CB_FAILURE_THRESHOLD):
         _ou._cb_record_failure()
-    # When breaker is open, _chat_raw should return None
     result = _ou._chat_raw("any prompt", max_retries=1)
     assert result is None
     _reset_cb()
 
 
 def test_json_mode_flag_forwarded():
-    # Verify that json_mode=True reaches _chat_raw (inspected via extract functions)
     calls = []
     original = _ou._chat_raw
     def _capture(prompt, max_retries=None, json_mode=False):
@@ -219,7 +213,6 @@ def test_json_mode_flag_forwarded():
         return '{"term": "wallet"}'
     with patch.object(_ou, "_chat_raw", side_effect=_capture):
         _ou.extract_search_term("query")
-    # extract_search_term uses _chat_raw with json_mode=True
     assert calls and calls[0] is True
 
 

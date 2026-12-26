@@ -147,11 +147,9 @@ def test_rename_nonexistent_source():
 
 
 def test_rename_conflict_without_force():
-    # Seed a second item
     seed_item(db, "laptop", emb_seed=10)
     seed_item(db, "tablet", emb_seed=11)
     resp = client.post("/items/laptop/rename", json={"new_label": "tablet"})
-    # should return 409 since "tablet" already exists
     assert_status(resp, 409)
     data = resp.get_json()
     assert data.get("conflict") is True

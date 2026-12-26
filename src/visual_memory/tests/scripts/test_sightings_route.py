@@ -84,7 +84,6 @@ def test_empty_label_skipped():
     })
     assert_status(resp, 200)
     data = resp.get_json()
-    # empty label is skipped, only wallet is saved
     assert data.get("saved") == 1
     assert "wallet" in data.get("labels", [])
 

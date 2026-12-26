@@ -57,7 +57,6 @@ def estimate_text_likelihood(image: Image.Image) -> float:
     bright_pix = float((small > 185.0).mean())
     tr_h = float(np.mean(np.abs(np.diff((small > float(small.mean())).astype(np.int8), axis=1))))
 
-    # Calibrated on validation_images to keep text and textless classes separable.
     z_dark = (dark_pix - 0.335113525390625) / 0.2534453210974587
     z_mean = (float(lap.mean()) - 18.86269962086397) / 5.933804487238114
     z_edge_ratio = (edge_ratio - 0.710287982583579) / 0.07591043361376067
@@ -74,7 +73,6 @@ def estimate_text_likelihood(image: Image.Image) -> float:
     glare_penalty = max(0.0, edge20 - 0.45) * max(0.0, bright_pix - 0.18) * 100.0
     raw -= glare_penalty
 
-    # Keep decision margin centered around the default 0.30 OCR threshold.
     score = 0.3 + (raw - 0.519029235) * 0.5
     return max(0.0, min(1.0, float(score)))
 

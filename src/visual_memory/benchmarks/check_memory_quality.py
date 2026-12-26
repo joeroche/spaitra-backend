@@ -71,7 +71,6 @@ def _audit(db_path: Optional[Path], alias_threshold: float) -> dict:
         item["image_path"] = item_meta.get("image_path", "")
         by_label[item["label"]].append(item)
 
-    # Build embedding list for alias detection
     db_embeddings = [(item["label"], item["combined_embedding"]) for item in all_items]
     alias_pairs = detect_alias_candidates(db_embeddings, threshold=alias_threshold)
     alias_labels = {la for la, lb, _ in alias_pairs} | {lb for la, lb, _ in alias_pairs}

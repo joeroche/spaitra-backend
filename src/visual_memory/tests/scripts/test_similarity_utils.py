@@ -46,7 +46,6 @@ def test_cosine_similarity_orthogonal():
 def test_find_match_below_threshold_returns_none():
     query = _norm(0)
     db = [("label_a", _norm(1)), ("label_b", _norm(2))]
-    # Use a very high threshold to ensure no match
     label, sim = find_match(query, db, threshold=0.9999)
     assert label is None
     assert sim == 0.0
@@ -69,7 +68,6 @@ def test_find_match_empty_db():
 
 def test_find_match_returns_best():
     query = _norm(0)
-    # First entry is very similar (same seed), second is different
     db = [("keys", _norm(99)), ("wallet", _norm(0))]
     label, sim = find_match(query, db, threshold=0.5)
     assert label == "wallet"
@@ -106,13 +104,11 @@ def test_find_match_dynamic_threshold_rejects_on_margin_gate():
 
 
 def test_find_match_dynamic_threshold_grouped_max_picks_best_exemplar():
-    # Two exemplars for "wallet": one close, one far. One exemplar for "keys": medium.
-    # max mode should pick wallet (best exemplar ~1.0 beats keys ~medium).
     query = _norm(0)
     db = [
-        ("wallet", _norm(0)),   # identical to query -> sim ~1.0
-        ("wallet", _norm(42)),  # different -> low sim
-        ("keys",   _norm(1)),   # different label -> some sim
+        ("wallet", _norm(0)),
+        ("wallet", _norm(42)),
+        ("keys",   _norm(1)),
     ]
     label, sim, margin = find_match_dynamic_threshold(
         query, db, lambda _: 0.0, score_aggregation_mode="max"
@@ -122,11 +118,10 @@ def test_find_match_dynamic_threshold_grouped_max_picks_best_exemplar():
 
 
 def test_find_match_dynamic_threshold_grouped_top_2_avg_falls_back_single_exemplar():
-    # "wallet" has only 1 exemplar; top_2_avg must fall back to max (single sim).
     query = _norm(0)
     db = [
-        ("wallet", _norm(0)),  # sim ~1.0
-        ("keys",   _norm(1)),  # lower sim
+        ("wallet", _norm(0)),
+        ("keys",   _norm(1)),
     ]
     label, sim, margin = find_match_dynamic_threshold(
         query, db, lambda _: 0.0, score_aggregation_mode="top_2_avg"
@@ -136,14 +131,10 @@ def test_find_match_dynamic_threshold_grouped_top_2_avg_falls_back_single_exempl
 
 
 def test_find_match_dynamic_threshold_grouped_top_2_avg_lowers_score():
-    # "wallet" has 2 exemplars: one identical (sim 1.0), one very different (sim ~0).
-    # top_2_avg for wallet ~ (1.0 + ~0) / 2 ~ 0.5.
-    # "keys" has 1 exemplar with sim set to 0.8 by construction.
-    # top_2_avg should prefer keys (0.8) over wallet (~0.5) in this case.
     query = F.normalize(torch.tensor([[1.0, 0.0, 0.0]]), dim=1)
-    wallet_close = F.normalize(torch.tensor([[1.0, 0.0, 0.0]]), dim=1)   # sim ~1.0
-    wallet_far   = F.normalize(torch.tensor([[0.0, 1.0, 0.0]]), dim=1)   # sim ~0.0
-    keys_medium  = F.normalize(torch.tensor([[0.6, 0.8, 0.0]]), dim=1)   # sim ~0.6
+    wallet_close = F.normalize(torch.tensor([[1.0, 0.0, 0.0]]), dim=1)
+    wallet_far   = F.normalize(torch.tensor([[0.0, 1.0, 0.0]]), dim=1)
+    keys_medium  = F.normalize(torch.tensor([[0.6, 0.8, 0.0]]), dim=1)
     db = [
         ("wallet", wallet_close),
         ("wallet", wallet_far),
@@ -155,9 +146,7 @@ def test_find_match_dynamic_threshold_grouped_top_2_avg_lowers_score():
     label_avg, _, _ = find_match_dynamic_threshold(
         query, db, lambda _: 0.0, score_aggregation_mode="top_2_avg"
     )
-    # max: wallet wins (best exemplar 1.0 > keys 0.6)
     assert label_max == "wallet"
-    # top_2_avg: wallet avg ~0.5, keys ~0.6 -> keys wins
     assert label_avg == "keys"
 
 
@@ -184,7 +173,7 @@ def test_iou_partial_overlap():
 def test_deduplicate_keeps_highest_similarity():
     matches = [
         {"label": "wallet", "similarity": 0.9, "box": [0, 0, 50, 50]},
-        {"label": "wallet", "similarity": 0.6, "box": [5, 5, 55, 55]},  # overlapping
+        {"label": "wallet", "similarity": 0.6, "box": [5, 5, 55, 55]},
     ]
     result = deduplicate_matches(matches, iou_threshold=0.5)
     assert len(result) == 1
@@ -194,7 +183,7 @@ def test_deduplicate_keeps_highest_similarity():
 def test_deduplicate_different_labels_both_kept():
     matches = [
         {"label": "wallet", "similarity": 0.9, "box": [0, 0, 50, 50]},
-        {"label": "keys", "similarity": 0.8, "box": [5, 5, 55, 55]},  # overlapping but different label
+        {"label": "keys", "similarity": 0.8, "box": [5, 5, 55, 55]},
     ]
     result = deduplicate_matches(matches, iou_threshold=0.5)
     assert len(result) == 2
@@ -208,7 +197,7 @@ def test_deduplicate_empty():
 def test_deduplicate_no_overlap():
     matches = [
         {"label": "wallet", "similarity": 0.9, "box": [0, 0, 10, 10]},
-        {"label": "wallet", "similarity": 0.8, "box": [50, 50, 60, 60]},  # far away
+        {"label": "wallet", "similarity": 0.8, "box": [50, 50, 60, 60]},
     ]
     result = deduplicate_matches(matches, iou_threshold=0.5)
     assert len(result) == 2

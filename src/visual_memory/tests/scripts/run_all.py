@@ -35,7 +35,6 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent
 _PROJECT_ROOT = _SCRIPTS_DIR.parents[3]
 
 
-# Test registry: (module_name, suite_tag, feature_tags)
 _UNIT_TESTS = [
     ("test_audio_utils",     "unit", ["audio", "transcribe"]),
     ("test_metrics_logger",  "unit", ["logging", "metrics"]),

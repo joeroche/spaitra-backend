@@ -9,7 +9,6 @@ import json
 
 import numpy as np
 
-# Add project root to path
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
@@ -32,10 +31,9 @@ def main():
     
     print(f"Loading and scoring images from {images_dir}...")
     
-    text_scores = {}  # receipt files
-    textless_scores = {}  # non-receipt files
+    text_scores = {}
+    textless_scores = {}
     
-    # First pass: compute all scores
     for img_file in sorted(images_dir.glob("*")):
         if not img_file.is_file():
             continue
@@ -61,7 +59,6 @@ def main():
     
     print(f"\nScores computed: {len(text_scores)} text, {len(textless_scores)} textless")
     
-    # Second pass: sweep thresholds
     thresholds = np.arange(0.0, 1.05, 0.05)
     results = []
     
@@ -99,7 +96,6 @@ def main():
     
     print("=" * 95)
     
-    # Find best threshold: minimize FP while keeping recall reasonable
     best = min(results, key=lambda r: (r["FP"], -r["recall"]))
     
     print(f"\nBEST THRESHOLD: {best['threshold']:.2f}")
@@ -108,7 +104,6 @@ def main():
     print(f"  FP_Rate={best['fp_rate']:.4f} (Specificity={best['specificity']:.4f})")
     print("  Minimizes false positives on textless images")
     
-    # Save detailed results
     output_file = PROJECT_ROOT / "benchmarks" / "text_likelihood_sweep.json"
     with open(output_file, "w") as f:
         json.dump({

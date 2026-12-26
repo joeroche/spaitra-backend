@@ -29,7 +29,7 @@ def _gradient(size: tuple = (64, 64)) -> Image.Image:
 def _text_like(size: tuple = (128, 128)) -> Image.Image:
     """High-contrast checkerboard pattern simulating text edges."""
     arr = np.zeros((size[0], size[1]), dtype=np.uint8)
-    arr[::4, :] = 255  # horizontal lines every 4 pixels
+    arr[::4, :] = 255
     arr_rgb = np.stack([arr, arr, arr], axis=2)
     return Image.fromarray(arr_rgb, "RGB")
 
@@ -61,14 +61,12 @@ def test_luminance_returns_float():
 def test_text_like_image_high_likelihood():
     img = _text_like()
     score = estimate_text_likelihood(img)
-    # High-contrast edge pattern should score above the default threshold (0.10)
     assert score > 0.1, f"expected >0.1, got {score}"
 
 
 def test_smooth_image_low_likelihood():
     img = _solid(128)
     score = estimate_text_likelihood(img)
-    # Uniform solid image has no edges, should score 0
     assert score == 0.0, f"expected 0.0, got {score}"
 
 
@@ -80,9 +78,8 @@ def test_text_likelihood_returns_float_in_range():
 
 
 def test_very_low_contrast_returns_zero():
-    # Near-uniform image -> contrast < 10, short-circuits to 0.0
     arr = np.full((64, 64, 3), 128, dtype=np.uint8)
-    arr[0, 0] = 130  # tiny variation
+    arr[0, 0] = 130
     img = Image.fromarray(arr, "RGB")
     score = estimate_text_likelihood(img)
     assert score == 0.0, f"expected 0.0 for low-contrast, got {score}"

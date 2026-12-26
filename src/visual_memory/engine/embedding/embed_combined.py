@@ -2,7 +2,7 @@
 import torch
 import torch.nn.functional as F
 
-_TEXT_DIM = 512  # CLIP text encoder output dimension (paired with DINOv3 1024-dim image embeddings)
+_TEXT_DIM = 512
 
 
 def make_combined_embedding(
@@ -40,14 +40,10 @@ def make_combined_embedding(
     else:
         text_part = F.normalize(text_emb, dim=1).to(dtype=img_norm.dtype, device=img_norm.device)
         if text_confidence is not None:
-            # Scale text contribution by OCR confidence so that blurry or low-quality
-            # OCR text does not override visual signal.
-            # conf=0.0 -> text_scale=0 (image only); conf=1.0 -> text_scale=weight+boost.
             conf = min(max(float(text_confidence), 0.0), 1.0)
             text_scale = conf * max(0.0, float(text_weight))
             text_scale += max(0.0, float(text_high_confidence_boost)) * conf
         else:
-            # No confidence supplied: use base weight unchanged (backward compat).
             text_scale = max(0.0, float(text_weight))
 
     if image_scale == 0.0 and text_scale == 0.0:

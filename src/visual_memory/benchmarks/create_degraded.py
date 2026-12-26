@@ -77,7 +77,6 @@ def _apply_compression(img_path: Path, quality: int) -> Image.Image:
     img = Image.open(img_path)
     if img.mode == 'RGBA':
         img = img.convert('RGB')
-    # Simulate compression by save/load cycle
     import io
     buf = io.BytesIO()
     img.save(buf, format='JPEG', quality=quality)
@@ -109,7 +108,6 @@ def create_degraded_variants(args: argparse.Namespace) -> Tuple[int, int]:
               f"({len(blur_levels)} blur + {len(compression_levels)} compression + {len(noise_levels)} noise) variants")
         return 0, 0
     
-    # Create degraded CSV with all variants
     degraded_rows = []
     created_count = 0
     
@@ -125,7 +123,6 @@ def create_degraded_variants(args: argparse.Namespace) -> Tuple[int, int]:
         if base_img.mode == 'RGBA':
             base_img = base_img.convert('RGB')
         
-        # Blur variants
         for blur_k in blur_levels:
             blurred = _apply_blur(base_img, blur_k)
             out_name = f"{img_filename[:-4]}_blur{blur_k}.jpg"
@@ -141,7 +138,6 @@ def create_degraded_variants(args: argparse.Namespace) -> Tuple[int, int]:
             })
             created_count += 1
         
-        # Compression variants
         for quality in compression_levels:
             compressed = _apply_compression(img_path, quality)
             out_name = f"{img_filename[:-4]}_comp{quality}.jpg"
@@ -157,7 +153,6 @@ def create_degraded_variants(args: argparse.Namespace) -> Tuple[int, int]:
             })
             created_count += 1
         
-        # Noise variants
         for noise_std in noise_levels:
             noisy = _apply_noise(base_img, noise_std)
             out_name = f"{img_filename[:-4]}_noise{noise_std:.3f}.jpg"
@@ -173,7 +168,6 @@ def create_degraded_variants(args: argparse.Namespace) -> Tuple[int, int]:
             })
             created_count += 1
     
-    # Write degraded CSV
     csv_path = _BENCHMARKS_DIR / "dataset_degraded.csv"
     with open(csv_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=[

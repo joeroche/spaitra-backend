@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# One-command benchmark runner. Runs the full benchmark, saves all artifacts
-# to BASELINE_ROOT, and prints the baseline path.
-#
-# Usage:
-#   ./scripts/run_benchmark.sh
-#   BASELINE_ROOT=/opt/spaitra/accuracy_hardening_baselines ./scripts/run_benchmark.sh
-#   ./scripts/run_benchmark.sh --no-depth --no-ocr   # pass flags to full_benchmark.py
-#
-# Must be run from the repository root with the core venv active.
-# Tests run on the server: push changes to the server before running.
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
@@ -41,7 +31,6 @@ echo "Baseline root: ${BASELINE_ROOT}"
 echo "Output dir:    ${OUT_DIR}"
 echo ""
 
-# Save config snapshot (Settings + git context)
 python -c "
 from visual_memory.config import Settings
 import json, subprocess, sys
@@ -58,17 +47,14 @@ json.dump(cfg, open('${OUT_DIR}/config.json', 'w'), indent=2, default=str)
 print('Config snapshot saved.')
 "
 
-# Run benchmark
 python -m visual_memory.benchmarks.full_benchmark \
     --dataset "${REPO_ROOT}/benchmarks/dataset.csv" \
     --images  "${REPO_ROOT}/benchmarks/images" \
     "$@"
 
-# Copy primary results
 cp "${REPO_ROOT}/benchmarks/results.csv"  "${OUT_DIR}/results.csv"
 cp "${REPO_ROOT}/benchmarks/results.json" "${OUT_DIR}/results.json"
 
-# Copy extended artifacts if present (produced by Step 0.2-0.4 extensions)
 for f in inference_traces.csv failure_taxonomy.json top_k_analysis.json \
           confusion_pairs.json operating_points.csv fixed_fp_budget.json \
           debug_dump.txt; do
@@ -78,7 +64,6 @@ for f in inference_traces.csv failure_taxonomy.json top_k_analysis.json \
     fi
 done
 
-# Generate metrics summary
 python -c "
 from visual_memory.benchmarks.baseline_writer import write_metrics_summary
 metrics = write_metrics_summary('${OUT_DIR}')
@@ -87,7 +72,6 @@ print('Metrics summary:')
 print(json.dumps({k: v for k, v in metrics.items() if isinstance(v, (int, float))}, indent=2))
 "
 
-# Update branch/latest symlink
 LATEST="${BASELINE_ROOT}/${BRANCH}/latest"
 [ -L "${LATEST}" ] && rm "${LATEST}"
 ln -s "${RUN_ID}" "${LATEST}"

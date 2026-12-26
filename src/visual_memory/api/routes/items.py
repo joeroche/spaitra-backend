@@ -26,7 +26,6 @@ def delete_item(label):
     if count == 0:
         return jsonify({"error": "not found"}), 404
 
-    # Deletion already succeeded in DB; only refresh in-memory scan cache if pipeline is warm.
     try:
         reload_scan_database_if_loaded()
     except Exception as exc:

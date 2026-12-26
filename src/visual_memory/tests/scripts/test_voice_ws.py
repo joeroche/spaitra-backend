@@ -63,13 +63,11 @@ def _make_ws_test_app(seed_fn=None, empty_db: bool = False, ws_headers: dict | N
     if seed_fn is not None and not empty_db:
         seed_fn(db)
 
-    # Stub Whisper
     stub_recognizer = StubSpeechRecognizer()
     stub_recognizer.set_result("where is my wallet")
     original_recognizer = registry._whisper_recognizer
     registry._whisper_recognizer = stub_recognizer
 
-    # Stub audio decoder so no real audio is decoded
     import visual_memory.api.routes.transcribe as _tr
     original_loader = _tr.load_audio_bytes
     _tr.load_audio_bytes = lambda b, target_sr=16000: (
@@ -127,7 +125,6 @@ def _client_sid(client) -> str:
     raise RuntimeError(f"Expected exactly one active voice session, got {len(_sessions)}")
 
 
-# Tests
 
 def test_connect_returning_user():
     """Returning user (items in DB) receives tts 'Ready.'"""
@@ -172,7 +169,6 @@ def test_connect_bad_api_key_rejected():
             ws_headers={"X-API-Key": "wrong" * 8},
         )
         try:
-            # Connection should be rejected when bad key is provided.
             assert not client.is_connected()
         finally:
             _vws._API_KEY = orig_key
@@ -189,7 +185,7 @@ def test_audio_find_intent():
     client, sio, db, stub, cleanup = _make_ws_test_app(seed_fn=_seed_items)
     try:
         client.connect()
-        client.get_received()  # consume connect tts
+        client.get_received()
 
         stub.set_result("where is my wallet")
         client.emit("audio", {"audio": _ogg_audio()})
@@ -219,7 +215,6 @@ def test_transcription_context_policy_varies_by_state():
         sid = _client_sid(client)
         session = _sessions[sid]
 
-        # idle
         session.state = "idle"
         stub.set_result("where is my wallet")
         client.emit("audio", {"audio": _ogg_audio()})
@@ -228,7 +223,6 @@ def test_transcription_context_policy_varies_by_state():
         assert trans.get("context_policy") == "idle_home"
         assert trans.get("context_state_id") == "idle"
 
-        # focused
         session.state = "focused_on_item"
         session.context["scan_id"] = "scan-pol"
         session.context["current_label"] = "wallet"
@@ -239,7 +233,6 @@ def test_transcription_context_policy_varies_by_state():
         assert trans.get("context_policy") == "focused_item_scan_browse"
         assert trans.get("context_state_id") == "focused_on_item"
 
-        # awaiting location
         session.state = "awaiting_location"
         session.context["label"] = "wallet"
         stub.set_result("kitchen")
@@ -286,7 +279,6 @@ def test_audio_scan_with_image_returns_results():
         client.connect()
         client.get_received()
 
-        # Configure scan stub to return a match
         from visual_memory.tests.scripts.test_harness import StubScanPipeline
         import visual_memory.api.pipelines as _pm
         scan_stub: StubScanPipeline = _pm._scan_pipeline
@@ -416,7 +408,6 @@ def test_awaiting_location_transitions_to_idle():
         client.connect()
         client.get_received()
 
-        # Fake the session into awaiting_location via remember
         sid = _client_sid(client)
         if sid in _sessions:
             session = _sessions[sid]
@@ -429,7 +420,6 @@ def test_awaiting_location_transitions_to_idle():
 
         tts_events = [e for e in received if e["name"] == "tts"]
         assert tts_events, "no tts after location"
-        # Should transition to idle
         last_state = tts_events[-1]["args"][0].get("next_state")
         assert last_state == "idle", f"expected idle, got {last_state!r}"
     finally:
@@ -472,7 +462,6 @@ def test_navigate_advances_item_index():
         client.connect()
         client.get_received()
 
-        # Seed scan results into the session
         sid = _client_sid(client)
         if sid in _sessions:
             session = _sessions[sid]
@@ -633,7 +622,6 @@ def test_onboarding_phase_blocks_out_of_order_commands():
         sid = _client_sid(client)
         session = _sessions[sid]
 
-        # teach_1 blocks scan
         session.state = "onboarding_teach"
         session.context["onboarding_phase"] = "teach_1"
         stub.set_result("scan")
@@ -642,7 +630,6 @@ def test_onboarding_phase_blocks_out_of_order_commands():
         assert tts and "first item" in tts[-1].get("narration", "").lower()
         assert tts[-1].get("next_state") == "onboarding_teach"
 
-        # teach_2 blocks ask/find
         session.state = "onboarding_teach"
         session.context["onboarding_phase"] = "teach_2"
         stub.set_result("where is my wallet")
@@ -651,7 +638,6 @@ def test_onboarding_phase_blocks_out_of_order_commands():
         assert tts and "second item" in tts[-1].get("narration", "").lower()
         assert tts[-1].get("next_state") == "onboarding_teach"
 
-        # await_scan blocks remember
         session.state = "onboarding_await_scan"
         session.context["onboarding_phase"] = "await_scan"
         stub.set_result("teach my wallet")
@@ -660,7 +646,6 @@ def test_onboarding_phase_blocks_out_of_order_commands():
         assert tts and "now scan" in tts[-1].get("narration", "").lower()
         assert tts[-1].get("next_state") == "onboarding_await_scan"
 
-        # ask blocks arbitrary command until ask prompt is reached/completed
         session.state = "focused_on_item"
         session.context["onboarding_phase"] = "ask"
         stub.set_result("describe this")
@@ -725,7 +710,6 @@ def test_hints_non_repeat_and_trigger_order():
         _expect_hint_after_scan(5, "double tap to save a location while browsing items.")
         _expect_hint_after_scan(6, None)
 
-        # Trigger teach-based hints in order
         remember_stub: StubRememberPipeline = _pm._remember_pipeline
         remember_stub._success = True
 
@@ -754,7 +738,6 @@ def test_hints_non_repeat_and_trigger_order():
         _expect_hint_after_teach("hallway", "you can ask questions about your items, like what is in a receipt.")
         _expect_hint_after_teach("garage", "try saying export this when looking at a document.")
 
-        # No repeats after all hints are delivered
         stub.set_result("scan")
         client.emit("audio", {"audio": _ogg_audio(), "image": _tiny_jpeg_b64()})
         narration = _get_events(client, "tts")[-1].get("narration", "").lower()

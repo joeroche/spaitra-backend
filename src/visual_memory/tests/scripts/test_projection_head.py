@@ -16,7 +16,6 @@ from visual_memory.tests.scripts.test_harness import TestRunner
 os.environ["ENABLE_DEPTH"] = "0"
 
 
-# Test 1: ProjectionHead is identity at init
 
 def test_identity_at_init():
     head = ProjectionHead(dim=1536)
@@ -29,7 +28,6 @@ def test_identity_at_init():
     assert abs(sim - 1.0) < 1e-5, f"cosine sim={sim:.6f}, expected ~1.0"
 
 
-# Test 2: triplet_loss = 0 when anchor==positive, anchor!=negative
 
 def test_triplet_loss_zero():
     a = torch.randn(1, 64)
@@ -38,7 +36,6 @@ def test_triplet_loss_zero():
     assert loss == 0.0, f"loss={loss:.4f}, expected 0.0"
 
 
-# Test 3: triplet_loss > 0 when anchor==negative (bad ordering)
 
 def test_triplet_loss_nonzero():
     a = torch.randn(1, 64)
@@ -63,7 +60,6 @@ def test_triplet_loss_weighting_and_boost_nonnegative():
     assert loss >= 0.0, f"loss={loss:.6f}, expected >= 0.0"
 
 
-# Test 4: FeedbackStore roundtrip
 
 def test_feedback_store_roundtrip():
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -105,14 +101,11 @@ def test_feedback_store_hard_negative_mining_picks_closest_negative():
         assert torch.allclose(mined_negative, hard_negative, atol=1e-6)
 
 
-# Test 5: ProjectionTrainer.train_step returns float, loss decreases
 
 def test_trainer_loss_decreases():
     head = ProjectionHead(dim=32)
     trainer = ProjectionTrainer(head, lr=1e-2)
 
-    # anchor and positive are identical; negative is very close to anchor
-    # -> pos_dist=0, neg_dist~0, initial loss > 0 (margin=0.2 kicks in)
     torch.manual_seed(0)
     a = torch.nn.functional.normalize(torch.randn(1, 32), dim=1)
     p = a.clone()

@@ -11,16 +11,12 @@ from visual_memory.engine.depth import DepthEstimator
 from visual_memory.engine.object_detection import GroundingDinoDetector
 from visual_memory.utils import load_image
 
-_SCRIPTS_DIR = Path(__file__).resolve().parent   # tests/scripts/
-_TESTS_DIR = _SCRIPTS_DIR.parent                 # tests/
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+_TESTS_DIR = _SCRIPTS_DIR.parent
 
 INPUT_IMAGES_DIR = _TESTS_DIR / "input_images"
 FOCAL_LENGTH_PX_IPHONE15 = 3094.0
 
-# Configure your tests here.
-# (image_path, prompt, ground_truth_ft)
-# ground_truth_ft is the actual measured distance; used to compute error %
-# Set to None if you just want to see the narration without error checking
 
 FOCAL_LENGTH_PX = FOCAL_LENGTH_PX_IPHONE15
 

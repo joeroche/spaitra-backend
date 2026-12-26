@@ -12,8 +12,6 @@ from ._json_utils import coerce_json_value, read_json_dict
 
 settings_bp = Blueprint("settings", __name__)
 
-# Fields the frontend is allowed to update at runtime via PATCH /settings.
-# Persisted to DB (user_state.ml_settings) and restored on startup via warm_all().
 _PATCHABLE = {
     "enable_learning": bool,
     "min_feedback_for_training": int,
@@ -174,12 +172,10 @@ def patch_settings():
     if errors:
         return jsonify({"errors": errors}), 400
 
-    # write valid values to Settings singleton, then propagate to pipeline in one pass
     s = get_settings()
     for key, value in applied.items():
         setattr(s, key, value)
 
-    # Never force heavy scan-model initialization from /settings PATCH.
     if "enable_learning" in applied:
         apply_scan_learning_if_loaded(s.enable_learning)
     if (
@@ -213,5 +209,4 @@ def patch_settings():
         "remember_max_prototypes_per_label": s.remember_max_prototypes_per_label,
     })
 
-    # return full state after applying changes
     return get_settings_route()

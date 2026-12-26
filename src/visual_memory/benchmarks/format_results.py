@@ -18,7 +18,6 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _BENCHMARKS_DIR = _PROJECT_ROOT / "benchmarks"
 
 
-# arg parsing
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Format benchmark results into BENCHMARKS.md")
@@ -121,7 +120,6 @@ def _load_results_csv(path: Path) -> List[dict]:
     return out
 
 
-# stats helpers
 
 def _pct(n: int, d: int) -> str:
     if d == 0:
@@ -134,13 +132,11 @@ def _fmt_sim(v: float) -> str:
 
 
 def _condition_of(image: str) -> str:
-    # wallet_a_1ft_bright_clean.jpg -> 1ft_bright_clean
     stem = image.rsplit(".", 1)[0]
     parts = stem.split("_")
     return "_".join(parts[-3:])
 
 
-# per-label aggregation
 
 def _per_label(results: List[dict]) -> Dict[str, dict]:
     by_label: Dict[str, dict] = {}
@@ -170,7 +166,6 @@ def _per_label(results: List[dict]) -> Dict[str, dict]:
     return by_label
 
 
-# per-condition aggregation
 
 def _per_condition(results: List[dict]) -> Dict[str, dict]:
     by_cond: Dict[str, dict] = {}
@@ -220,7 +215,6 @@ def _mean(xs: list) -> Optional[float]:
     return sum(xs) / len(xs)
 
 
-# markdown generation
 
 def _row(*cells: str) -> str:
     return "| " + " | ".join(str(c) for c in cells) + " |"
@@ -258,7 +252,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     lines: List[str] = []
     a = lines.append
 
-    # header
     a("# Benchmark Results - VisualMemory")
     a("")
     a(f"**Date**: {meta['timestamp'][:10]}")
@@ -337,7 +330,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
         a("---")
         a("")
 
-    # retrieval table
     a("## Retrieval")
     a("")
     total_n = sum(s["n"] for s in by_label.values())
@@ -366,7 +358,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
             f"{gap_sign}{(_mean(s['gaps']) or 0.0):.4f}",
         ))
 
-    # totals row
     total_delta = 100 * (total_pe - total_bl) / max(total_n, 1)
     sign = "+" if total_delta >= 0 else ""
     mean_gap = _mean(all_gaps) or 0.0
@@ -384,7 +375,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     a("---")
     a("")
 
-    # detection table
     a("## Detection (GroundingDINO)")
     a("")
     total_det = sum(s["detected"] for s in by_label.values())
@@ -407,7 +397,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     a("---")
     a("")
 
-    # YOLOE scan detector section
     yoloe_meta = meta.get("yoloe_summary") or {}
     yoloe = _per_yoloe(results)
     yoloe_by_label = yoloe["by_label"]
@@ -466,7 +455,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     a("---")
     a("")
 
-    # depth table
     a("## Depth Estimation (detected images with ground truth distance)")
     a("")
     all_depth_abs = [v for s in by_label.values() for v in s["depth_abs"]]
@@ -502,7 +490,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     a("---")
     a("")
 
-    # image quality distribution
     a("## Image Quality Distribution")
     a("")
     
@@ -525,7 +512,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     a(f"- **OCR skipped** (text likelihood too low): **{n_skip}/{total_n} ({_pct(n_skip, total_n)})**")
     a("")
     
-    # Quality vs performance
     a("### Quality Impact on Performance")
     a("")
     
@@ -560,7 +546,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     a("---")
     a("")
 
-    # per-condition breakdown
     a("## By Condition")
     a("")
     a(_row("Condition", "N", "Baseline Acc", "Personalized Acc", "Detection Rate"))
@@ -578,7 +563,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     a("")
     a("---")
     a("")
-    # latency table
     a("## Latency")
     a("")
     lat_phases = [
@@ -638,7 +622,6 @@ def generate(results_path: Path, metadata_path: Path, output_path: Path) -> None
     a("---")
     a("")
 
-    # false positive table
     fp_holdout = []
     for r in results:
         bl_sim_raw = r.get("holdout_baseline_sim", "")

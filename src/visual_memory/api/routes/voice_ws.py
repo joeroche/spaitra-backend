@@ -63,7 +63,6 @@ _DESCRIBE_SCENE_PATTERNS = (
     "describe this scene",
 )
 
-# Hint content and when to fire them (counter_key, threshold count)
 _HINTS: dict[str, str] = {
     "navigate": "Swipe right to browse each detected item one at a time.",
     "feedback": "If a detection was wrong, just say wrong.",
@@ -84,7 +83,6 @@ _SHORTCUT_ACK_PHASES = frozenset({"started", "submitted", "canceled"})
 _SHORTCUT_ERROR_CODES = frozenset({"not_allowed_in_mode", "bad_payload", "unauthorized"})
 
 
-# Helpers
 
 def _onboarding_phase_prompt(phase: str) -> str:
     if phase == "teach_1":
@@ -288,19 +286,19 @@ def _get_hint(session: VoiceSession) -> str | None:
 def _looks_like_supported_image(data: bytes) -> bool:
     if len(data) < 12:
         return False
-    if data.startswith(b"\xff\xd8\xff"):  # jpeg
+    if data.startswith(b"\xff\xd8\xff"):
         return True
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):  # png
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return True
-    if data.startswith((b"GIF87a", b"GIF89a")):  # gif
+    if data.startswith((b"GIF87a", b"GIF89a")):
         return True
-    if data.startswith(b"BM"):  # bmp
+    if data.startswith(b"BM"):
         return True
-    if data.startswith((b"II*\x00", b"MM\x00*")):  # tiff
+    if data.startswith((b"II*\x00", b"MM\x00*")):
         return True
-    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":  # webp
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return True
-    if data[4:8] == b"ftyp":  # heif/heic/avif family
+    if data[4:8] == b"ftyp":
         return True
     return False
 
@@ -628,7 +626,6 @@ def _normalize_command_type(query: str, has_image: bool) -> str:
     return "ask"
 
 
-# Pipeline helpers that bypass Flask request context
 
 def _run_scan(image_bytes: bytes, focal_length: float | None) -> tuple[dict, int]:
     from visual_memory.api.routes.scan import process_scan_request
@@ -685,7 +682,6 @@ def _run_find(command_text: str, state_context: dict | None = None) -> tuple[dic
     }, 200
 
 
-# Sub-handlers called from _dispatch
 
 def _handle_scan(session: VoiceSession, image_bytes: bytes, focal_length: float | None) -> None:
     onboarding_phase = session.context.get("onboarding_phase", "")
@@ -720,7 +716,6 @@ def _handle_scan(session: VoiceSession, image_bytes: bytes, focal_length: float 
     combined = ". ".join(p for p in narration_parts if p)
 
     if onboarding_phase == "await_scan":
-        # Onboarding scan succeeded - move to swipe intro
         ask_label = session.context.get("onboarding_item_1", "") or (matches[0].get("label", "") if matches else "")
         _emit_turn(
             session,
@@ -994,7 +989,6 @@ def _check_turn_policy(session: VoiceSession, intent: str, onboarding_phase: str
     return True
 
 
-# Main dispatch
 
 def _dispatch(
     session: VoiceSession,
@@ -1014,7 +1008,6 @@ def _dispatch(
         "command_len": len(command_text),
     })
 
-    # awaiting_image: run the pending action with the supplied image
     if state == "awaiting_image":
         if image_bytes is None:
             _emit_turn(
@@ -1043,12 +1036,10 @@ def _dispatch(
             _emit_error("bad_state", "Unknown pending action.")
         return
 
-    # awaiting_location: treat all input as a room name
     if state == "awaiting_location":
         _handle_location(session, command_text)
         return
 
-    # awaiting_confirmation: yes/no on a pending action
     if state == "awaiting_confirmation":
         _handle_confirmation(session, command_text)
         return
@@ -1098,7 +1089,6 @@ def _dispatch(
     if not _check_turn_policy(session, intent, onboarding_phase, state_contract):
         return
 
-    # focused_on_item: intercept item-specific queries and feedback; rest falls through
     if state == "focused_on_item":
         q = command_text.strip().lower()
         if "wrong" in q:
@@ -1112,7 +1102,6 @@ def _dispatch(
         if any(t in q for t in item_query_tokens):
             _handle_item_query(session, command_text)
             return
-        # Not item-specific - fall through to normal command dispatch
 
     if state == "idle":
         is_describe, describe_target = _extract_idle_describe_target(command_text)
@@ -1132,7 +1121,6 @@ def _dispatch(
             _handle_idle_describe(session, image_bytes, describe_target)
             return
 
-    # Normal command dispatch (covers idle, onboarding_teach, focused_on_item fall-through)
     if intent == "navigate_back":
         _handle_navigate_back(session)
         return
@@ -1187,7 +1175,6 @@ def _dispatch(
                 tts_narration=narration or "What would you like me to find?",
             )
             return
-        # Onboarding ask-demo completion
         if session.context.get("onboarding_phase") == "ask_prompted":
             hint = _get_hint(session)
             completion = "You are all set. Say scan, teach, or ask anything."
@@ -1235,7 +1222,6 @@ def _dispatch(
             )
 
 
-# Event registration
 
 def register_events(sio: SocketIO) -> None:
     """Attach all WebSocket event handlers to the SocketIO instance."""
@@ -1246,7 +1232,7 @@ def register_events(sio: SocketIO) -> None:
             key = request.headers.get("X-API-Key") or request.args.get("key", "")
             if key != _API_KEY:
                 _log.warning({"event": "ws_auth_rejected", "tag": LogTag.API, "sid": request.sid})
-                return False  # reject connection
+                return False
 
         session = get_session(request.sid)
         _log.info({"event": "ws_connect", "tag": LogTag.API, "sid": request.sid})
@@ -1314,7 +1300,6 @@ def register_events(sio: SocketIO) -> None:
         match = set_focused_match(session, matches, new_index)
         narration = match.get("narration") or match.get("label") or "Item."
 
-        # Onboarding: after first swipe cycle, prompt the ask demo
         if session.context.get("onboarding_phase") == "ask" and new_index >= len(matches) - 1:
             ask_label = session.context.get("onboarding_ask_label", "")
             _emit_turn(

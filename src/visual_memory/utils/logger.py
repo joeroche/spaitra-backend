@@ -24,7 +24,7 @@ from loguru import logger as _logger
 _LOG_DIR  = Path(__file__).resolve().parents[3] / "logs"
 _LOG_PATH = _LOG_DIR / "app.log"
 
-_logger.remove()  # remove default stderr sink
+_logger.remove()
 
 
 class LogTag:
@@ -78,13 +78,6 @@ def _configure_sinks() -> None:
     _LOG_DIR.mkdir(parents=True, exist_ok=True)
     _ensure_group_readable(_LOG_DIR / "app.log")
     _ensure_group_readable(_LOG_DIR / "important.log")
-    # enqueue=False: sync writes. This server runs a single gunicorn worker (GPU model
-    # footprint makes multi-worker impractical), so sync is safe and ensures pre-crash
-    # context is flushed. Change to enqueue=True if multi-worker is ever needed.
-    #
-    # format="{message}\n" is intentional: JSON is built inside _BoundLogger._emit
-    # and passed as the full message string. Using a callable format here causes
-    # loguru to apply format_map() on the returned JSON string, breaking on {keys}.
     _logger.add(
         str(_LOG_PATH),
         format="{message}\n",
@@ -186,7 +179,6 @@ def setup_crash_handler() -> None:
     crash_path = _LOG_DIR / "crash.log"
     _LOG_DIR.mkdir(parents=True, exist_ok=True)
     _ensure_group_readable(crash_path)
-    # faulthandler handles SIGSEGV, SIGBUS, stack overflow, etc.
     faulthandler.enable(file=_open_crash_log(crash_path), all_threads=True)
 
     _orig_hook = sys.excepthook

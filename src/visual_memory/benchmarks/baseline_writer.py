@@ -28,7 +28,6 @@ _LOCAL_BASELINE_ROOT = (
     _PROJECT_ROOT / "benchmarks" / "baselines" / "accuracy_hardening"
 )
 
-# Metrics whose improvement direction is "higher is better"
 _HIGHER_IS_BETTER = {
     "personalized_accuracy",
     "accepted_precision",
@@ -40,7 +39,6 @@ _HIGHER_IS_BETTER = {
     "top_10_recall",
     "safety_score",
 }
-# Metrics whose improvement direction is "lower is better"
 _LOWER_IS_BETTER = {
     "holdout_fp_rate",
     "abstention_rate",
@@ -49,8 +47,7 @@ _LOWER_IS_BETTER = {
     "lat_embed_p50",
     "lat_embed_p95",
 }
-# Regression threshold: flag if delta exceeds this fraction of the baseline value
-_REGRESSION_FLAG_DELTA = 0.02  # 2 percentage points absolute
+_REGRESSION_FLAG_DELTA = 0.02
 
 
 def write_baseline(
@@ -76,7 +73,6 @@ def write_baseline(
     run_dir = root / branch / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    # config.json -- includes Settings snapshot, git SHA, branch, worktree, command
     config_path = run_dir / "config.json"
     config["branch"] = branch
     config["run_id"] = run_id
@@ -85,17 +81,14 @@ def write_baseline(
     with open(config_path, "w") as f:
         json.dump(config, f, indent=2, default=str)
 
-    # Copy primary results
     if results_csv_path and Path(results_csv_path).exists():
         shutil.copy2(results_csv_path, run_dir / "results.csv")
     if results_json_path and Path(results_json_path).exists():
         shutil.copy2(results_json_path, run_dir / "results.json")
 
-    # Copy inference traces
     if inference_traces_path and Path(inference_traces_path).exists():
         shutil.copy2(inference_traces_path, run_dir / "inference_traces.csv")
 
-    # Write optional structured artifacts
     if metrics is not None:
         with open(run_dir / "metrics_summary.json", "w") as f:
             json.dump(metrics, f, indent=2, default=str)
@@ -126,7 +119,6 @@ def write_baseline(
         with open(run_dir / "fixed_fp_budget.json", "w") as f:
             json.dump(fixed_fp_budget, f, indent=2, default=str)
 
-    # Create/update branch/latest symlink
     latest_link = root / branch / "latest"
     if latest_link.is_symlink():
         latest_link.unlink()
@@ -153,7 +145,6 @@ def write_metrics_summary(run_dir: str | Path) -> Dict[str, Any]:
     metrics: Dict[str, Any] = {}
     metadata = data.get("metadata") or {}
 
-    # Basic accuracy from results rows
     rows = data.get("results") or []
     n = max(len(rows), 1)
     if rows:
@@ -165,7 +156,6 @@ def write_metrics_summary(run_dir: str | Path) -> Dict[str, Any]:
         )
         metrics["top_1_accuracy"] = metrics["personalized_accuracy"]
 
-    # Phase 0.2 hardening metrics from metadata block
     hardening = metadata.get("hardening_metrics") or {}
     for key in (
         "top_3_recall",
@@ -181,13 +171,11 @@ def write_metrics_summary(run_dir: str | Path) -> Dict[str, Any]:
     ):
         if key in hardening:
             metrics[key] = hardening[key]
-    # Normalize latency key names to match _LOWER_IS_BETTER set
     if "latency_p50_retrieve_pe" in metrics:
         metrics["lat_retrieve_p50"] = metrics.pop("latency_p50_retrieve_pe")
     if "latency_p95_retrieve_pe" in metrics:
         metrics["lat_retrieve_p95"] = metrics.pop("latency_p95_retrieve_pe")
 
-    # Holdout FP rate from fp_holdout section
     fp_holdout = data.get("fp_holdout") or []
     if fp_holdout:
         n_hold = max(len(fp_holdout), 1)
@@ -195,7 +183,6 @@ def write_metrics_summary(run_dir: str | Path) -> Dict[str, Any]:
             sum(int(r.get("personalized_fp", 0)) for r in fp_holdout) / n_hold, 4
         )
 
-    # Per-label/distance/lighting breakdowns from hardening_metrics
     for key in ("per_label_accuracy", "per_distance_accuracy", "per_lighting_accuracy"):
         if key in hardening:
             metrics[key] = hardening[key]
@@ -276,7 +263,7 @@ def compare_baselines(
             else:
                 improvements.append(entry)
         else:
-            neutral.append(entry)  # direction unknown, treat as neutral
+            neutral.append(entry)
 
     report = {
         "run_a": str(a_dir.resolve()),

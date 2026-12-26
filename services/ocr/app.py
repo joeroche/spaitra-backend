@@ -239,7 +239,6 @@ def _extract_text(image: Image.Image) -> tuple[dict, float]:
     try:
         result = engine.ocr(rgb, cls=False)
     except TypeError:
-        # PaddleOCR v3 removed the cls kwarg on predict/ocr path.
         result = engine.ocr(rgb)
     min_conf = float(os.environ.get("OCR_MIN_CONFIDENCE", "0.3"))
 

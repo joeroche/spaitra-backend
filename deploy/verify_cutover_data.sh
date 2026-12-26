@@ -4,8 +4,6 @@ set -euo pipefail
 SOURCE_REPO="${1:-/opt/spaitra/TSA-soft-dev-backend-2026}"
 TARGET_REPO="${2:-/opt/spaitra/backend-copy}"
 
-# Purpose: compare gitignored runtime artifacts between source and target repos
-# before service restart. Reports files that exist in source but not in target.
 RUNTIME_DIRS=(
   "checkpoints"
   "models"
@@ -50,7 +48,6 @@ for rel in "${RUNTIME_DIRS[@]}"; do
 
   mkdir -p "$dst"
 
-  # Show files present in source but missing in target.
   missing_lines="$(rsync -ain --ignore-existing --out-format='%n' "$src/" "$dst/" | sed '/\/$/d' || true)"
   count="$(printf '%s\n' "$missing_lines" | sed '/^$/d' | wc -l | tr -d ' ')"
 

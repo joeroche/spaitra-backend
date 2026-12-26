@@ -15,7 +15,6 @@ from visual_memory.utils.image_utils import crop_object
 os.environ["ENABLE_DEPTH"] = "0"
 
 
-# Mock embedder that records call counts
 
 class _MockEmbedder:
     """Returns deterministic L2-normalized tensors without loading any model."""
@@ -37,7 +36,6 @@ class _MockEmbedder:
         return F.normalize(t, dim=1)
 
 
-# Test 1: empty database returns [] without error
 
 def test_empty_database():
     database_images = []
@@ -49,7 +47,6 @@ def test_empty_database():
     assert result == []
 
 
-# Test 2: zip(*list) unpack with single item
 
 def test_zip_unpack_single():
     database_images = [("path/a.png", "img_a")]
@@ -58,7 +55,6 @@ def test_zip_unpack_single():
     assert imgs == ("img_a",)
 
 
-# Test 3: zip(*list) unpack with multiple items
 
 def test_zip_unpack_multi():
     database_images = [("p1", "i1"), ("p2", "i2"), ("p3", "i3")]
@@ -67,12 +63,11 @@ def test_zip_unpack_multi():
     assert list(imgs) == ["i1", "i2", "i3"]
 
 
-# Test 4: batch_embed slice [i:i+1] gives (1, D) not (D,)
 
 def test_batch_slice_shape():
     embedder = _MockEmbedder()
     imgs = [Image.new("RGB", (64, 64))] * 4
-    embs = embedder.batch_embed(imgs)  # (4, 1024)
+    embs = embedder.batch_embed(imgs)
     assert embs.shape == (4, 1024), f"expected (4,1024) got {embs.shape}"
     for i in range(4):
         sliced = embs[i:i+1]
@@ -81,7 +76,6 @@ def test_batch_slice_shape():
         assert wrong.shape == (1024,), "sanity: embs[i] should be 1D"
 
 
-# Test 5: sliced embedding works with make_combined_embedding
 
 def test_sliced_emb_combined():
     embedder = _MockEmbedder()
@@ -93,7 +87,6 @@ def test_sliced_emb_combined():
         assert combined.shape == (1, 1536), f"combined shape {combined.shape} != (1, 1536)"
 
 
-# Test 6: combined embeddings stay L2-normalized after weighted concat
 
 def test_combined_embedding_is_l2_normalized():
     img = F.normalize(torch.tensor([[3.0] + [0.0] * 1023]), dim=1)
@@ -109,7 +102,6 @@ def test_combined_embedding_is_l2_normalized():
     assert abs(norm - 1.0) < 1e-5, f"combined embedding should be unit norm, got {norm:.6f}"
 
 
-# Test 7: batch_embed called once for N items (not N times)
 
 def test_batch_embed_call_count():
     embedder = _MockEmbedder()
@@ -126,7 +118,6 @@ def test_batch_embed_call_count():
     assert embedder.embed_calls == 0, f"embed() called {embedder.embed_calls} times (should be 0)"
 
 
-# Test 8: crops list length matches boxes list length
 
 def test_crops_length_matches_boxes():
     query_image = Image.new("RGB", (640, 480))
@@ -141,7 +132,6 @@ def test_crops_length_matches_boxes():
         assert isinstance(c, Image.Image), "crop is not a PIL Image"
 
 
-# Test 9: single-box edge case (N=1 batch)
 
 def test_single_box_batch():
     embedder = _MockEmbedder()

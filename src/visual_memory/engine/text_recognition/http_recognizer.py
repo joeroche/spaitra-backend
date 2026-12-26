@@ -66,8 +66,6 @@ class HTTPOCRRecognizer(BaseTextRecognizer):
             return {"text": "", "confidence": 0.0, "segments": []}
 
     def recognize_batch(self, images: list[Image.Image]) -> list[dict]:
-        # Batch endpoint was removed after repeated p95 regressions in server A/B runs.
-        # Keep batch API shape at client level for compatibility, but execute sequentially.
         return [self.recognize(img) for img in images]
 
     @staticmethod

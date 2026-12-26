@@ -11,7 +11,6 @@ from ._json_utils import coerce_json_value, read_json_dict
 
 user_settings_bp = Blueprint("user_settings", __name__)
 
-# Fields the mobile app may update via PATCH /user-settings.
 _PATCHABLE = {
     "performance_mode": str,
     "voice_speed": float,
@@ -93,13 +92,9 @@ def patch_user_settings():
     for key, value in applied.items():
         setattr(us, key, value)
 
-    # Propagate learning toggle to scan pipeline only when it is already warm.
-    # Never force heavy scan-model initialization from settings endpoints.
     if "learning_enabled" in applied:
         apply_scan_learning_if_loaded(us.learning_enabled)
 
-    # fast mode disables second pass to cut remember-mode latency
-    # and disables LLM query fallback. Balanced/accurate keep both enabled.
     if "performance_mode" in applied:
         s = get_settings()
         is_fast = us.performance_mode == PerformanceMode.FAST

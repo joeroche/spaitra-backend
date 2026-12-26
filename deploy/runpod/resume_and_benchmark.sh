@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Idempotent RunPod resume script for the persistent /workspace deployment.
-#
-# Run on the pod as root from the repo root:
-#   RUN_BENCHMARK=1 bash deploy/runpod/resume_and_benchmark.sh
-#
-# The script avoids expensive service warmup while repairing/downloads run, checks
-# only the assets that are normally lost with the container overlay, validates the
-# runtime, and optionally starts the frozen benchmark in the background.
 set -euo pipefail
 
 PERSIST_ROOT="${PERSIST_ROOT:-/workspace/spaitra}"
@@ -228,9 +220,6 @@ start_and_validate() {
 }
 
 warm_ocr_gpu() {
-  # Send a real inference POST so the GPU CUDA context is initialized before the
-  # benchmark starts. /health is a static import check and does not trigger inference.
-  # Cold-start GPU init takes ~20s; subsequent calls are ~60ms.
   if [[ "$RUN_BENCHMARK" != "1" ]]; then
     return
   fi

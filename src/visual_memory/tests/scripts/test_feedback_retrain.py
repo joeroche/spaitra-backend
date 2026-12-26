@@ -100,7 +100,6 @@ def test_feedback_unknown_scan_id():
 
 
 def test_retrain_insufficient_data():
-    # Fresh DB has 0 triplets, min_feedback_for_training defaults to 10
     resp = client.post("/retrain")
     assert_status(resp, 200)
     data = resp.get_json()

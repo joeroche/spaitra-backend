@@ -30,7 +30,7 @@ _settings = Settings()
 _log = get_logger(__name__)
 
 _SCAN_CACHE_MAX = 50
-_CONFIDENCE_HIGH = 0.6   # mirrors estimator.CONFIDENCE_HIGH
+_CONFIDENCE_HIGH = 0.6
 
 
 def _runtime_settings() -> Settings:
@@ -72,7 +72,7 @@ def _vertical_zone(bbox: list, img_h: int) -> str:
 
 def _direction_from_box(bbox: list, img_w: int) -> str:
     cx = (bbox[0] + bbox[2]) / 2
-    nx = (cx / img_w) * 2 - 1  # -1=far left, 1=far right
+    nx = (cx / img_w) * 2 - 1
     if nx < -0.5:  return "to your left"
     if nx < -0.15: return "slightly left"
     if nx < 0.15:  return "ahead"
@@ -95,12 +95,10 @@ class ScanPipeline:
         self.estimator       = registry.depth_estimator if _settings.enable_depth else None
         self.focal_length_px = focal_length_px
 
-        # learning state - readable/settable at runtime via set_enable_learning / set_head_weight
         self._enable_learning: bool = _settings.enable_learning
         self._head_weight: float    = _settings.projection_head_weight
         self._head_ramp_at: int     = _settings.projection_head_ramp_at
         self._head_ramp_power: float = _settings.projection_head_ramp_power
-        # updated by reload_head() after each successful /retrain; drives auto-scaling blend
         self._triplet_count: int    = 0
 
         self.db = DatabaseStore(db_path if db_path is not None else Path(_settings.db_path))
@@ -112,13 +110,9 @@ class ScanPipeline:
         self.database_embeddings = [(item["label"], item["combined_embedding"]) for item in items]
         self._projected_db: list[tuple[str, torch.Tensor]] | None = None
 
-        # scan_id -> {label -> (anchor_emb, query_emb)}; capped at _SCAN_CACHE_MAX entries
         self._emb_cache: OrderedDict = OrderedDict()
-        # scan_id -> [PIL Image, ...] in left-to-right match order; for /crop by index
         self._crop_cache: OrderedDict = OrderedDict()
-        # scan_id -> {label -> metadata}; used for feedback/debug context.
         self._match_cache: OrderedDict = OrderedDict()
-        # scan_id -> metadata (created_at, expires_at, ttl_s); mirrors emb/crop cache keys
         self._scan_cache_meta: OrderedDict = OrderedDict()
 
     def _load_head(self) -> bool:
@@ -412,13 +406,10 @@ class ScanPipeline:
             })
             return {"matches": [], "count": 0}
 
-        # PASS 1: combined similarity matching
-        # batch: crop all first, embed in one forward pass (was: embed() inside per-box loop)
         stage_start = time.monotonic()
         crops = [crop_object(query_image, box) for box in boxes]
-        img_embs = self.img_embedder.batch_embed(crops)  # (N, 1024); one forward pass
+        img_embs = self.img_embedder.batch_embed(crops)
 
-        # project DB embeddings once and cache until DB/head changes
         projected_db = self._project_database_embeddings()
         raw_db_map = dict(self.database_embeddings)
         timing["embed_ms"] = round((time.monotonic() - stage_start) * 1000)
@@ -466,7 +457,7 @@ class ScanPipeline:
                         text_emb_by_index[idx] = text_batch[row:row + 1]
 
         for i, (box, score) in enumerate(zip(boxes, scores)):
-            img_emb = img_embs[i:i+1]  # (1, 1024)
+            img_emb = img_embs[i:i+1]
             text_likelihood = text_likelihoods[i]
             ocr_text = ocr_text_by_index.get(i, "")
             text_emb = text_emb_by_index.get(i)
@@ -545,7 +536,6 @@ class ScanPipeline:
         if not matches:
             return {"matches": [], "count": 0}
 
-        # Deduplicate
         dedup_t0 = time.monotonic()
         if _settings.enable_dedup:
             matches = deduplicate_matches(matches, iou_threshold=_settings.dedup_iou_threshold)
@@ -554,10 +544,8 @@ class ScanPipeline:
         if not matches:
             return {"matches": [], "count": 0}
 
-        # Sort left to right by box center x (explicit spatial order for narration)
         matches.sort(key=lambda m: (m["box"][0] + m["box"][2]) / 2)
 
-        # PASS 2: Depth (only once, only if enabled)
         if not _settings.enable_depth:
             output_matches = []
             output_crops = []

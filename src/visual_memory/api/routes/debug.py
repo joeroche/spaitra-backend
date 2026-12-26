@@ -44,8 +44,6 @@ _APP_LOG = _LOG_DIR / "app.log"
 _IMPORTANT_LOG = _LOG_DIR / "important.log"
 _CRASH_LOG = _LOG_DIR / "crash.log"
 
-# Build type map for PATCH /debug/config from Settings defaults.
-# Only primitive fields (bool, int, float, str) are settable at runtime.
 def _build_settable_types() -> dict:
     defaults = _Settings()
     types = {}
@@ -644,7 +642,6 @@ def debug_patch_config():
     for key, value in applied.items():
         setattr(s, key, value)
 
-    # Propagate ML learning fields only when scan pipeline is already warm.
     if "enable_learning" in applied:
         apply_scan_learning_if_loaded(s.enable_learning)
     if (

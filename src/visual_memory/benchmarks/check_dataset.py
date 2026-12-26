@@ -52,7 +52,6 @@ def main() -> None:
     args = _parse_args()
     all_ok = True
 
-    # positive images
     print(f"Dataset: {args.dataset}")
     print(f"Images:  {args.images}")
     entries = _load_csv(args.dataset)
@@ -71,7 +70,6 @@ def main() -> None:
     else:
         print("  ok")
 
-    # Strict OCR receipt text validation is deferred for now; use smoke checks.
     print("Receipt OCR strict validation: deferred")
     gt_dir = _BENCHMARKS_DIR / "ground_truth"
     for rid in ("receipt_salon", "receipt_eye_doctor"):

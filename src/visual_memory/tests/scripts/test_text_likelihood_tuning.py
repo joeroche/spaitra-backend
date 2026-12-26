@@ -7,8 +7,6 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-# Test file is at PROJECT_ROOT/src/visual_memory/tests/scripts/test_*.py
-# parents[4] = PROJECT_ROOT
 _test_file = Path(__file__).resolve()
 PROJECT_ROOT = _test_file.parents[4]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))

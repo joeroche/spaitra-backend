@@ -27,12 +27,10 @@ def test_find_top_k_known_good_match_at_rank_1():
 
 def test_find_top_k_known_items_at_expected_ranks():
     query = _norm(0)
-    # seed 0 is the query itself; pick seeds far from 0 for distinct distances
     db = [("a", _norm(10)), ("b", _norm(20)), ("c", _norm(30)), ("d", _norm(40))]
     result = find_top_k(query, db, k=4)
     labels = [r[0] for r in result]
     assert len(labels) == 4
-    # similarities must be non-increasing
     sims = [r[1] for r in result]
     assert sims == sorted(sims, reverse=True), f"results not sorted: {sims}"
 
@@ -73,7 +71,6 @@ def test_find_match_with_top_k_accept_returns_top_k():
 def test_find_match_with_top_k_reject_still_returns_top_k():
     query = _norm(0)
     db = [("wallet", _norm(1)), ("keys", _norm(2))]
-    # threshold so high nothing matches
     matched, sim, margin, top_k = find_match_with_top_k(
         query, db, threshold_fn=lambda _: 0.9999, k=2
     )

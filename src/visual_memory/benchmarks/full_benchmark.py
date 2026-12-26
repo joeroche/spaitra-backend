@@ -42,7 +42,6 @@ try:
 except ImportError:
     pass
 
-# Same second-pass templates as RememberPipeline - must stay in sync.
 _SECOND_PASS_TEMPLATES = [
     "a {prompt}",
     "{prompt} object",
@@ -366,7 +365,6 @@ def _component_similarities(
     return img_sim, txt_sim
 
 
-# arg parsing
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Full system benchmark")
@@ -477,7 +475,6 @@ def _parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
-# phase 1: load & embed
 
 def _load_dataset(csv_path: Path) -> List[dict]:
     rows = []
@@ -611,15 +608,6 @@ def _embed_rows(
     return embedded
 
 
-# phase 2: split into db set, triplet train set, and test set
-#
-# DB set (reference embeddings for cosine matching): 1ft_bright_clean images only.
-# This mirrors a real teach session - user holds the item close under good lighting.
-#
-# Triplet train set: all 1ft images (4 per label). Gives enough positives per label
-# for the projection head to train without leaking 3ft/6ft conditions into training.
-#
-# Test set: all 3ft and 6ft images - the actual scan conditions.
 
 def _split(
     embedded: Dict[str, dict],
@@ -695,7 +683,6 @@ def _split_fixed_60_60(
         train_set.extend(train_label_files)
         test_set.extend(test_label_files)
 
-    # Reference DB must contain only train images, one per label.
     db_set: List[str] = []
     for label in sorted(by_label.keys()):
         label_train = sorted([f for f in train_set if embedded[f]["label"] == label])
@@ -787,7 +774,6 @@ def _load_split_manifest(path: Path, embedded: Dict[str, dict]) -> Tuple[List[st
     return sorted(train_set), sorted(db_set), sorted(test_set), info
 
 
-# phase 3: build reference database
 
 def _build_database(
     train_set: List[str],
@@ -796,7 +782,6 @@ def _build_database(
     return [(embedded[f]["label"], embedded[f]["embedding"]) for f in train_set]
 
 
-# phase 4: generate triplets and train projection head
 
 def _build_triplets(
     train_set: List[str],
@@ -899,7 +884,6 @@ def _train_head(
     return head, final_loss
 
 
-# phase 5: retrieval evaluation
 
 def _eval_retrieval(
     test_set: List[str],
@@ -1142,7 +1126,6 @@ def _compute_hardening_metrics(retrieval: List[dict]) -> dict:
     lat_p50 = lats[p50_idx] if lats else 0.0
     lat_p95 = lats[p95_idx] if lats else 0.0
 
-    # Per-label accuracy
     label_buckets: Dict[str, List[int]] = {}
     for r in retrieval:
         lbl = str(r.get("label", "unknown"))
@@ -1152,7 +1135,6 @@ def _compute_hardening_metrics(retrieval: List[dict]) -> dict:
         for lbl, hits in sorted(label_buckets.items())
     }
 
-    # Per-distance accuracy
     dist_buckets: Dict[str, List[int]] = {}
     for r in retrieval:
         db = str(r.get("distance_bucket", "unknown"))
@@ -1162,7 +1144,6 @@ def _compute_hardening_metrics(retrieval: List[dict]) -> dict:
         for db, hits in sorted(dist_buckets.items())
     }
 
-    # Per-lighting accuracy
     light_buckets: Dict[str, List[int]] = {}
     for r in retrieval:
         lb = str(r.get("lighting_bucket", "unknown"))
@@ -1325,7 +1306,6 @@ def _tune_threshold_with_holdout(
     return selected_thresholds, sweep, tuning
 
 
-# phase 6: grounding dino evaluation with full production fallback chain
 
 def _detect_with_fallback(
     detector,
@@ -1350,7 +1330,6 @@ def _detect_with_fallback(
         if detection is not None:
             return detection, alt_prompt
 
-    # Ollama third pass - same logic as RememberPipeline._detect_with_ollama_fallback
     try:
         from visual_memory.utils.ollama_utils import _chat
         n = max(1, settings.ollama_detection_retries)
@@ -1391,7 +1370,6 @@ def _eval_detection(
         batch_images = [images_by_fname[fname] for fname in batch_fnames]
         batch_prompts = [embedded[fname]["dino_prompt"] for fname in batch_fnames]
 
-        # First pass: single forward pass for whole batch.
         if oom_seen:
             first_pass = [None] * len(batch_fnames)
             per_item_lat = 0.0
@@ -1415,7 +1393,6 @@ def _eval_detection(
             used_prompt = None
             lat_detect = per_item_lat
 
-            # Serial fallback (second-pass templates + Ollama) only for missed images.
             if det is None and not oom_seen:
                 t_fallback = time.perf_counter()
                 try:
@@ -1505,7 +1482,6 @@ def _eval_yoloe_detection(
     return results
 
 
-# phase 7: depth evaluation
 
 def _load_depth_estimator(depth_checkpoint: Path):
     if not depth_checkpoint.exists():
@@ -1723,7 +1699,6 @@ def _eval_fp_expanded_from_test(
     return results
 
 
-# output
 
 _CSV_FIELDS = [
     "image", "label", "ground_truth_distance_ft",
@@ -1825,7 +1800,6 @@ def _merge_rows(
             "lat_retrieve_pe_s": round(r["lat_retrieve_pe"], 6),
             "lat_detect_s": round(d["lat_detect"], 4),
             "lat_depth_s": round(dep["lat_depth"], 4),
-            # Derived stage timing fields aligned with live pipeline perf logs.
             "lat_pipeline_prepare_s": 0.0,
             "lat_pipeline_detect_s": round(d["lat_detect"], 4),
             "lat_pipeline_embed_s": round(r["lat_embed_img"] + r["lat_embed_txt"], 4),
@@ -2620,7 +2594,6 @@ def _print_summary(
         print(f"Personalized FP rate: {pe_exp_fp} / {n_exp}  ({100*pe_exp_fp/max(n_exp,1):.1f}%)")
         print(f"Delta:                {exp_sign}{100*exp_delta/max(n_exp,1):.1f} pp")
         print()
-    # Latency summary
     print("--- Latency ---")
     phases = [
         ("embed_image", [r["lat_embed_img"] for r in retrieval]),
@@ -2640,7 +2613,6 @@ def _print_summary(
         outlier_str = f"  outliers: {', '.join(outliers[:3])}" if outliers else ""
         print(f"  {phase_name:<14} mean {mean:.3f}s  [{lo:.3f}s - {hi:.3f}s]{outlier_str}")
 
-    # Pipeline stage latency from remember/scan logs (if available in retrieval rows)
     stage_phases = [
         ("pipeline_prepare", [r.get("lat_pipeline_prepare", 0.0) for r in retrieval if r.get("lat_pipeline_prepare", 0.0) > 0]),
         ("pipeline_detect",  [r.get("lat_pipeline_detect", 0.0) for r in retrieval if r.get("lat_pipeline_detect", 0.0) > 0]),
@@ -2670,7 +2642,6 @@ def _print_summary(
         print(f"  Retrieve lat p95:  {hardening_metrics['latency_p95_retrieve_pe']*1000:.1f}ms")
 
 
-# main
 
 def main() -> None:
     args = _parse_args()
@@ -2692,7 +2663,6 @@ def main() -> None:
     if persisted_settings:
         print(f"  applied persisted ML settings: {len(persisted_settings)} fields")
 
-    # Phase 1: Embed
     _enforce_memory_guard(monitor, "phase 1")
     print("\n[1/7] Loading and embedding images...")
     rows = _load_dataset(args.dataset)
@@ -2709,7 +2679,6 @@ def main() -> None:
         row.update(buckets)
         row["is_document"] = _is_document_like(str(row.get("label", "")), str(row.get("dino_prompt", "")))
 
-    # Phase 2: Split
     _enforce_memory_guard(monitor, "phase 2")
     print("\n[2/7] Splitting: fixed 60 train / 60 test (label-balanced, seeded)...")
     ds_sig = _dataset_signature(embedded)
@@ -2800,7 +2769,6 @@ def main() -> None:
         print("No 1ft_bright_clean images found. Check dataset and image filenames.", file=sys.stderr)
         sys.exit(1)
 
-    # Phase 3: Database
     _enforce_memory_guard(monitor, "phase 3")
     print("\n[3/7] Building reference database from 1ft_bright_clean images...")
     database = _build_database(db_set, embedded)
@@ -2811,7 +2779,6 @@ def main() -> None:
         for la, lb, sim in alias_candidates:
             print(f"    {la} <-> {lb}: {sim:.3f}")
 
-    # Phase 4: Train
     _enforce_memory_guard(monitor, "phase 4")
     print(f"\n[4/7] Training projection head ({args.epochs} epochs, train split only)...")
     head_path = _BENCHMARKS_DIR / "projection_head_bench.pt"
@@ -2859,13 +2826,11 @@ def main() -> None:
     operating_points = _generate_operating_points(similarity_stats)
     fixed_fp_budget = _compute_fixed_fp_budget(similarity_stats)
 
-    # Phase 5: Retrieval
     _enforce_memory_guard(monitor, "phase 5")
     print("\n[5/7] Evaluating retrieval (3ft/6ft test set against 1ft_bright_clean DB)...")
     retrieval_results = _eval_retrieval(test_set, embedded, database, head, thresholds, settings, monitor=monitor)
     hardening_metrics = _compute_hardening_metrics(retrieval_results)
 
-    # Phase 6: Detection
     _enforce_memory_guard(monitor, "phase 6")
     print("\n[6/7] Evaluating YOLOE scan detector and GroundingDINO detection...")
     if args.no_detection:
@@ -2876,7 +2841,6 @@ def main() -> None:
         yoloe_results = _eval_yoloe_detection(test_set, embedded, settings, monitor=monitor)
         dino_results = _eval_detection(test_set, embedded, settings, monitor=monitor)
 
-    # Phase 7: Depth
     _enforce_memory_guard(monitor, "phase 7")
     print("\n[7/7] Evaluating depth estimation...")
     depth_results = _eval_depth(
@@ -2906,7 +2870,6 @@ def main() -> None:
             avg_neg = sum(int(r.get("negative_pool_size", 0)) for r in fp_expanded_results) / len(fp_expanded_results)
             print(f"  {len(fp_expanded_results)} expanded FP cases evaluated (avg negatives/query: {avg_neg:.1f})")
 
-    # Output
     merged = _merge_rows(
         retrieval_results,
         yoloe_results,

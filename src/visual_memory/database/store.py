@@ -346,7 +346,6 @@ class DatabaseStore:
             "UPDATE items SET label = ? WHERE label = ?", (new_label, old_label)
         )
         renamed = cur.rowcount
-        # Keep sighting history intact under the new name
         self._conn.execute(
             "UPDATE sightings SET label = ? WHERE label = ?", (new_label, old_label)
         )
@@ -547,8 +546,6 @@ class DatabaseStore:
         else:
             positives = row[0] or 0
             negatives = row[1] or 0
-        # Match the default retraining strategy so the reported count reflects
-        # the actual number of mined triplets.
         label_rows = self._conn.execute(
             "SELECT label, "
             "  SUM(CASE WHEN feedback_type = 'positive' THEN 1 ELSE 0 END) AS p, "

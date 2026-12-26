@@ -26,7 +26,6 @@ import os
 import sys
 from pathlib import Path
 
-# Set pipeline flags before any project imports so Settings instances read them
 DEPTH   = os.environ.get("DEPTH",   "0") == "1"
 FAST    = os.environ.get("FAST",    "0") == "1"
 VERBOSE = os.environ.get("VERBOSE", "0") == "1"
@@ -34,7 +33,6 @@ VERBOSE = os.environ.get("VERBOSE", "0") == "1"
 if not DEPTH:
     os.environ["ENABLE_DEPTH"] = "0"
 
-# Suppress model-loading noise
 import warnings
 warnings.filterwarnings("ignore", category=FutureWarning)
 os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
@@ -50,9 +48,8 @@ from visual_memory.config import Settings
 
 _log = get_logger(__name__)
 
-# Paths (cwd-independent)
-SCRIPTS_DIR = Path(__file__).resolve().parent   # tests/scripts/
-TESTS_DIR   = SCRIPTS_DIR.parent                # tests/
+SCRIPTS_DIR = Path(__file__).resolve().parent
+TESTS_DIR   = SCRIPTS_DIR.parent
 INPUT_DIR   = TESTS_DIR / "input_images"
 DEMO_DB     = TESTS_DIR / "demo_database"
 TEXT_DEMO   = TESTS_DIR / "text_demo"
@@ -109,7 +106,6 @@ def _section(title: str) -> None:
     print(f"\n{_B}{title}{_X}")
 
 
-# Test 1 - RememberPipeline
 _section("[1] remember_mode - wallet_1ft_table.jpg")
 
 _mark1 = log_mark()
@@ -131,13 +127,10 @@ if VERBOSE:
     for _e in tail_logs(since_line=_mark1): print(f"       {json.dumps(_e)}")
 
 
-# Test 2 - ScanPipeline
 _section("[2] scan_mode - wallet_3ft_table.jpg")
 
 _mark2 = log_mark()
 
-# FAST mode: disable scan OCR to cut ~6 slow PaddleOCR calls on the database images.
-# Test 4 recovers the already-loaded recognizer from the registry.
 if FAST:
     os.environ["ENABLE_OCR"] = "0"
 
@@ -165,7 +158,6 @@ if VERBOSE:
     for _e in tail_logs(since_line=_mark2): print(f"       {json.dumps(_e)}")
 
 
-# Test 3 - DepthEstimator
 _section("[3] estimator")
 
 _mark3 = log_mark()
@@ -187,12 +179,10 @@ if VERBOSE:
     for _e in tail_logs(since_line=_mark3): print(f"       {json.dumps(_e)}")
 
 
-# Test 4 - Text Recognition + Embedding
 _section("[4] text_recognition + embedding - magnesium.heic")
 
 _mark4 = log_mark()
 
-# FAST mode: scan had OCR disabled, so create a temporary OCR client for this test.
 if FAST and (scan is None or scan.ocr_client is None):
     from visual_memory.engine.text_recognition import TextRecognizer
     _recognizer = TextRecognizer()
@@ -240,7 +230,6 @@ if VERBOSE:
     for _e in tail_logs(since_line=_mark4): print(f"       {json.dumps(_e)}")
 
 
-# Summary
 n_pass = sum(1 for _, ok, _ in _results if ok)
 n_fail = len(_results) - n_pass
 

@@ -12,7 +12,6 @@ class ProjectionHead(nn.Module):
         nn.init.zeros_(self.linear.weight)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # residual: x + linear(x); at init linear(x)=0 so output = normalize(x) = x
         return F.normalize(x + self.linear(x), dim=1)
 
     def project(self, x: torch.Tensor) -> torch.Tensor:

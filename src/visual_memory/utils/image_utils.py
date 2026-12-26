@@ -30,7 +30,6 @@ def crop_object(image: Image.Image, box: List[float]) -> Image.Image:
     except Exception:
         raise ValueError(f"Box contains non-numeric values: {box}")
 
-    # Clamp to image bounds
     x1 = max(0, x1)
     y1 = max(0, y1)
     x2 = min(image.width, x2)
@@ -97,7 +96,6 @@ def load_folder_images(folder_path: str) -> List[Tuple[str, Image.Image]]:
 
     for file_path in path.iterdir():
 
-        # Skip hidden + macOS metadata
         if file_path.name.startswith("."):
             continue
         if file_path.name.startswith("._"):
@@ -138,9 +136,7 @@ def standardize_for_embedding(
     processed = processor(images=image, return_tensors="pt")
     if return_tensor:
         return processed
-    # Convert pixel_values back to a PIL Image for visual inspection.
-    pixel_values = processed["pixel_values"][0]  # (C, H, W) in [0, 1]
-    # Undo normalization using the processor's image_mean and image_std if present.
+    pixel_values = processed["pixel_values"][0]
     mean = getattr(processor, "image_mean", None)
     std = getattr(processor, "image_std", None)
     if mean is not None and std is not None:

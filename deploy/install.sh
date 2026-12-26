@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Install systemd service files with the correct repo path substituted in.
-# Usage: sudo bash deploy/install.sh [/path/to/repo]
-#
-# Defaults to the directory containing this script's parent (the repo root).
-# Pass an explicit path if you cloned elsewhere.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

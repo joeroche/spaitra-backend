@@ -35,7 +35,6 @@ def coerce_json_value(raw: Any, expected_type: type) -> tuple[Any | None, str | 
         return None, "expected boolean"
 
     if expected_type is int:
-        # bool is a subclass of int; reject it explicitly.
         if isinstance(raw, bool):
             return None, "expected integer"
         if isinstance(raw, int):
