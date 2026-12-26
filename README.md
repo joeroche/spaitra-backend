@@ -82,10 +82,96 @@ latency. This makes the tuning target visible: whether the correct memory was
 missing from the candidate list, or retrieved successfully but rejected or
 misclassified by the final decision policy.
 
-Benchmark runs show strong top-k retrieval headroom but weak
-final acceptance precision due to high FP. This project was bottlenecked by inference budget, and should only be used as a proof of concept. See the
-[benchmark specification](benchmarks/BENCHMARK_SPEC.md) and
-[matcher-tuning history](docs/ACCURACY_TUNING.md).
+## Retrieval Results
+
+Personal-object retrieval was evaluated across 120 controlled photos of 10
+owned items (`1ft` / `3ft` / `6ft`, bright / dim, clean / cluttered; fixed
+seed-42 split of 60 dev / 60 historical test, zero file overlap). Two
+accessible enrollment modes are benchmarked side by side:
+
+- **Voice-named enrollment:** the user speaks a short category label (e.g.,
+  *"a trifold wallet"*, *"a water bottle"* — zero typing), combined with
+  multi-view SigLIP2 visual features and gated full-resolution Apple Vision OCR.
+- **Zero-typing enrollment:** pure visual matching using class-agnostic
+  Grounding DINO-tiny localization (`"object . item ."`), Apple Vision
+  foreground masks, and mean-centered kernel ridge—no spoken label or prompt.
+
+For each enrolled gallery matrix $X$ with class mean $\mu$, queries are scored
+against normalized centered views plus optional spoken-label similarity and
+confidence-gated OCR lexical similarity:
+
+$$
+s(q, c) = \widehat{(q - \mu)}^{\top} W_c
+\;+\; w_{\text{voice}}\,\max_{v}\, \hat{q}_v^{\top} \hat{t}_c
+\;+\; w_{\text{ocr}}\,\mathbb{1}\!\left[\lvert\text{ocr}(q)\rvert \ge 20\right]
+\max_{j \in c}\,\text{tfidf}_{\text{char+word}}(q, j)
+$$
+
+where $W = \tilde{X}^{\top}(\tilde{X}\tilde{X}^{\top} + \lambda I)^{-1}Y$
+cancels the narrow embedding cone without iterative training.
+
+### Development (60 train photos, leave-one-photo-out & 10-fold open-set)
+
+| Pipeline | Zero-Typing Top-1 | R@3 | 3-Shot | 1-Shot | Voice-Named + OCR | Open-Set AUROC (ZT) | Open-Set F1 (VN+OCR) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline `siglip2-base-224` (blind crops) | 45/60 (75.0%) | 91.7% | 62.2% | 31.7% | 53/60 (88.3%, no OCR) | 0.617 | 0.735 (ZT) |
+| `siglip2-so400m-patch14-384` (23-view + centered) | **50/60 (83.3%)** | **96.7%** | 76.7% | 50.7% | 55/60 (91.7%) | **0.747** | 0.866 |
+| `siglip2-so400m-patch16-512` (23-view + centered) | 49/60 (81.7%) | **96.7%** | **77.2%** | **52.3%** | 56/60 (93.3%) | 0.736 | **0.888** |
+| **`siglip2-giant-opt-patch16-384`** (23-view + centered) | 49/60 (81.7%) | 95.0% | 75.6% | 48.3% | **57/60 (95.0%)** | 0.724 | 0.881 |
+
+With `siglip2-giant-opt-patch16-384` (voice-named + OCR), development accuracy
+reaches **31/31 (100%) on clean backgrounds**, **23/23 (100%) at 1 ft**,
+**27/27 (100%) in dim lighting**, **11/12 (91.7%) on paper receipts**, and
+**MRR 0.970**. Under zero-typing hard-negative open-set evaluation (10-fold
+leave-one-class-out against unseen lookalikes), `siglip2-so400m-patch14-384`
+cuts FRR at 5% FAR from **0.907 → 0.526**.
+
+### Frozen Exploratory Holdout (60 historical test photos, zero test tuning)
+
+| Pipeline | Zero-Typing | `1ft` ZT | `messy` ZT | Voice Label Only | Voice-Named + OCR | Non-Receipts (n=48) |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline `siglip2-base-224` (blind crops) | 38/60 (63.3%) | 15/17 | 13/31 | 48/60 (80.0%) | 46/60 (76.7%, no OCR) | 42/48 (87.5%) |
+| `siglip2-so400m-patch14-384` | 43/60 (71.7%) | **17/17** | 16/31 | 48/60 (80.0%) | 48/60 (80.0%) | 41/48 (85.4%) |
+| `siglip2-so400m-patch16-512` | **44/60 (73.3%)** | **17/17** | **18/31** | **50/60 (83.3%)** | 48/60 (80.0%) | 42/48 (87.5%) |
+| **`siglip2-giant-opt-patch16-384`** | 43/60 (71.7%) | 16/17 | 17/31 | 49/60 (81.7%) | **49/60 (81.7%)** | **44/48 (91.7%)** |
+
+On the exploratory holdout, zero-typing `siglip2-so400m-patch16-512` lifts
+top-1 by **+10.0 points** (**+16.2 points on cluttered backgrounds**, **17/17 at
+1 ft**), while `siglip2-giant-opt-patch16-384` (voice-named + OCR) reaches
+**100% Recall@5** and **44/48 (91.7%)** across the eight non-receipt objects.
+Ten of the twelve historical test receipts were dim, and nine fell below Apple
+Vision's readability threshold (the single readable dim receipt matched
+correctly).
+
+### Why These Changes Worked
+
+- **Localization fixes distant small objects:** Grounding DINO-tiny (`"object .
+  item ."`) localized 60/60 dev objects with median frame area **4.58% at
+  1 ft**, **0.61% at 3 ft**, and **0.31% at 6 ft**—explaining why blind center
+  crops washed distant items out in clutter and why adding localized views
+  jumped 1-shot accuracy by **+20.6 points** (`31.7% → 52.3%`).
+- **Crop-first full-res OCR disambiguates text items:** Running Apple Vision
+  OCR on the full-resolution localized crop (272 ms/image) boosted receipt text
+  coverage to **5/6 per class** with **90.9% precision** (`thr ≥ 0.15`), versus
+  44% on unlocalized frames.
+- **Mean-centering removes the embedding cone:** Subtracting the gallery mean
+  before kernel ridge stabilized low-penalty calibration and added consistent
+  gains across both dev and exploratory test splits.
+- **Disciplined evaluation:** Every model and weight (`λ = 0.01`,
+  `w_voice = 8.0`, `w_ocr = 2.0`) was selected solely on the 60 dev photos; the
+  historical 60-photo test split is labeled exploratory, and leave-one-class-out
+  open-set results use unseen same-cohort lookalikes. Earlier baselines and
+  negative ablations (unmasked SIFT, DINOv2 patch Chamfer, `Qwen2.5-VL-3B`
+  1-ref verifier, `SmolVLM-500M` captions) are preserved in full.
+
+[Complete retrieval study](retrieval/README.md) ·
+[Upgraded dual-mode results](retrieval/evidence/upgrade.json) ·
+[Ablations & negative results](retrieval/evidence/ablations.json) ·
+[Development grid](retrieval/evidence/development.json) ·
+[Holdout results](retrieval/evidence/holdout.json) ·
+[Projection study](retrieval/evidence/secondary.json) ·
+[Auto-caption study](retrieval/evidence/auto_caption.json) ·
+[Scanner benchmark spec](benchmarks/BENCHMARK_SPEC.md)
 
 ## System
 

@@ -1,0 +1,33 @@
+{
+  "scope": "dev_only_60_train_loo",
+  "note": "Quantitative summary of localization, backbone, OCR, local-geometry, and VLM ablations. Raw OCR text, images, and embeddings stay strictly outside Git.",
+  "localization_siglip2_base": {
+    "blind_10_raw_p0001": {"loo": [45, 60], "shot3": [112, 180], "shot1": [95, 300]},
+    "blind_10_centered_p001": {"loo": [47, 60], "shot3": [107, 180], "shot1": [91, 300]},
+    "gdino_035_raw": {"loo": [41, 60], "shot3": [119, 180], "shot1": [137, 300]},
+    "gdino_vis_center_hybrid": {"loo": [41, 60], "shot3": [116, 180], "shot1": [150, 300]},
+    "blind_plus_gdino_concat": {"loo": [46, 60], "shot3": [116, 180], "shot1": [135, 300]}
+  },
+  "gdino_tiny_detection_rate_dev": {
+    "prompt": "object . item .",
+    "1ft": {"detected": [23, 23], "median_area": 0.0458},
+    "3ft": {"detected": [18, 18], "median_area": 0.0061},
+    "6ft": {"detected": [19, 19], "median_area": 0.0031}
+  },
+  "apple_vision_ocr_dev": {
+    "unlocalized_1600px_precision_thr_015": [8, 18],
+    "native_fullframe_4200px_center_precision_thr_025": [4, 8],
+    "gdino_crop_fullres_precision_thr_015": [10, 11],
+    "gdino_crop_fullres_ms_per_image": 272.0,
+    "gdino_crop_receipt_nonzero": {"receipt_eye_doctor": [5, 6], "receipt_salon": [5, 6]}
+  },
+  "additional_backbones_and_negative_results": {
+    "sift_ransac_inliers_unmasked": {"loo": [8, 60], "r3": [17, 60]},
+    "dinov2_reg_l_224_hybrid_centered": {"loo": [39, 60], "shot3": [101, 180], "shot1": [107, 300]},
+    "dinov2_reg_l_patch_chamfer_gd": {"loo": [20, 60]},
+    "dinov2_reg_l_patch_mnn_gd": {"loo": [13, 60]},
+    "clip_vit_l_336_all23_centered": {"zero_typing_loo": [47, 60], "voice_named_ocr_loo": [51, 60], "shot3": [124, 180], "shot1": [126, 300]},
+    "siglip2_large_384_all23_centered": {"zero_typing_loo": [49, 60], "voice_named_ocr_loo": [55, 60], "shot3": [128, 180], "shot1": [145, 300]},
+    "qwen2_5_vl_3b_1ref_pairwise_top4": {"rerank_top1": [31, 60], "pairwise_auroc": 0.714, "a4500_ms_p50_4pairs": 332.2}
+  }
+}

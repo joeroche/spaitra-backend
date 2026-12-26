@@ -1,0 +1,733 @@
+{
+  "manifest": "93639208ac4e031ba1b72fdca406f54507c9966b754e9be79be39a488c56ef42",
+  "split": "development_train_60_loo",
+  "device": "mps",
+  "models": {
+    "vlm": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "vlm_revision": "753c1752602b5e739af7a7fa6947a635051897a3",
+    "vlm_sha256": "d05b567eeaf534e83d375551f068ed57b5f52d37c657197f644af5ef9db091a2",
+    "vision_text_encoder": "google/siglip2-base-patch16-224",
+    "vision_text_revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
+  },
+  "protocol": {
+    "instruction": "Identify the main personal object in this photo using a short phrase with its color, material, and distinguishing features. Ignore the background.",
+    "crop_scale": 0.4,
+    "max_side": 512,
+    "do_image_splitting": false,
+    "dtype": "float16",
+    "max_new_tokens": 32,
+    "do_sample": false,
+    "ridge_count": 10,
+    "ridge_penalty": 0.001,
+    "fusion_weight": 16.0,
+    "label_leakage_controls": [
+      "pixels_only_input",
+      "opaque_ids",
+      "fold_gallery_only_aggregation",
+      "no_query_image_in_gallery"
+    ]
+  },
+  "caption_stats": {
+    "count": 60,
+    "empty": 0,
+    "unique_nonempty": 44,
+    "cross_label_duplicate_phrases": 6,
+    "words_p50_p95_max": [
+      1.0,
+      2.0999999999999943,
+      5
+    ]
+  },
+  "timing_ms": {
+    "vlm_warmup": 511.60020800307393,
+    "vlm_per_photo_p50_p95_mean_max": [
+      268.14460393507034,
+      404.37283996725444,
+      289.14585061138496,
+      493.296624859795
+    ],
+    "text_encode_total_60": 6984.447791939601,
+    "image_encode_p50_p95": null,
+    "rank_p50_p95": [
+      0.251604,
+      0.4644309499999998
+    ]
+  },
+  "loo_6_ref": {
+    "metrics": {
+      "local_cosine": {
+        "n": 60,
+        "errors": 38,
+        "recall": {
+          "1": 0.36666666666666664,
+          "3": 0.4166666666666667,
+          "5": 0.5166666666666667,
+          "10": 1.0
+        },
+        "mrr": 0.47755291005291006,
+        "top1_ties": 0
+      },
+      "ridge": {
+        "n": 60,
+        "errors": 15,
+        "recall": {
+          "1": 0.75,
+          "3": 0.9166666666666666,
+          "5": 0.9666666666666667,
+          "10": 1.0
+        },
+        "mrr": 0.8354365079365079,
+        "top1_ties": 0
+      },
+      "auto_text": {
+        "n": 60,
+        "errors": 42,
+        "recall": {
+          "1": 0.3,
+          "3": 0.5166666666666667,
+          "5": 0.6333333333333333,
+          "10": 1.0
+        },
+        "mrr": 0.4820767195767196,
+        "top1_ties": 0
+      },
+      "fusion_16": {
+        "n": 60,
+        "errors": 15,
+        "recall": {
+          "1": 0.75,
+          "3": 0.8833333333333333,
+          "5": 0.9666666666666667,
+          "10": 1.0
+        },
+        "mrr": 0.8382142857142857,
+        "top1_ties": 0
+      }
+    },
+    "paired": {
+      "fusion_vs_ridge": {
+        "wins": 3,
+        "losses": 3
+      },
+      "fusion_vs_text": {
+        "wins": 28,
+        "losses": 1
+      },
+      "text_vs_ridge": {
+        "wins": 3,
+        "losses": 30
+      }
+    },
+    "weight_sweep": {
+      "0": {
+        "top1": 0.75,
+        "recall_3": 0.9166666666666666,
+        "mrr": 0.8354365079365079,
+        "errors": 15
+      },
+      "4": {
+        "top1": 0.7666666666666667,
+        "recall_3": 0.9166666666666666,
+        "mrr": 0.8473809523809523,
+        "errors": 14
+      },
+      "8": {
+        "top1": 0.7666666666666667,
+        "recall_3": 0.9166666666666666,
+        "mrr": 0.8501587301587302,
+        "errors": 14
+      },
+      "12": {
+        "top1": 0.7666666666666667,
+        "recall_3": 0.9166666666666666,
+        "mrr": 0.8501587301587302,
+        "errors": 14
+      },
+      "16": {
+        "top1": 0.75,
+        "recall_3": 0.8833333333333333,
+        "mrr": 0.8382142857142857,
+        "errors": 15
+      },
+      "24": {
+        "top1": 0.7666666666666667,
+        "recall_3": 0.8833333333333333,
+        "mrr": 0.839047619047619,
+        "errors": 14
+      },
+      "32": {
+        "top1": 0.7166666666666667,
+        "recall_3": 0.8666666666666667,
+        "mrr": 0.8126587301587301,
+        "errors": 17
+      }
+    },
+    "rank_p50_p95_ms": [
+      0.251604,
+      0.4644309499999998
+    ],
+    "groups": {
+      "1ft": {
+        "n": 23,
+        "ridge_top1": 23,
+        "auto_text_top1": 10,
+        "fusion_top1": 22
+      },
+      "3ft": {
+        "n": 18,
+        "ridge_top1": 10,
+        "auto_text_top1": 3,
+        "fusion_top1": 11
+      },
+      "6ft": {
+        "n": 19,
+        "ridge_top1": 12,
+        "auto_text_top1": 5,
+        "fusion_top1": 12
+      },
+      "bright": {
+        "n": 33,
+        "ridge_top1": 23,
+        "auto_text_top1": 11,
+        "fusion_top1": 23
+      },
+      "clean": {
+        "n": 31,
+        "ridge_top1": 25,
+        "auto_text_top1": 9,
+        "fusion_top1": 26
+      },
+      "dim": {
+        "n": 27,
+        "ridge_top1": 22,
+        "auto_text_top1": 7,
+        "fusion_top1": 22
+      },
+      "glasses_prescription": {
+        "n": 6,
+        "ridge_top1": 5,
+        "auto_text_top1": 6,
+        "fusion_top1": 6
+      },
+      "keys_house": {
+        "n": 6,
+        "ridge_top1": 6,
+        "auto_text_top1": 0,
+        "fusion_top1": 6
+      },
+      "keys_safe": {
+        "n": 6,
+        "ridge_top1": 3,
+        "auto_text_top1": 4,
+        "fusion_top1": 3
+      },
+      "magnesium_bottle": {
+        "n": 6,
+        "ridge_top1": 5,
+        "auto_text_top1": 0,
+        "fusion_top1": 5
+      },
+      "messy": {
+        "n": 29,
+        "ridge_top1": 20,
+        "auto_text_top1": 9,
+        "fusion_top1": 19
+      },
+      "receipt_eye_doctor": {
+        "n": 6,
+        "ridge_top1": 3,
+        "auto_text_top1": 0,
+        "fusion_top1": 3
+      },
+      "receipt_salon": {
+        "n": 6,
+        "ridge_top1": 4,
+        "auto_text_top1": 0,
+        "fusion_top1": 4
+      },
+      "sunglasses_sun": {
+        "n": 6,
+        "ridge_top1": 4,
+        "auto_text_top1": 0,
+        "fusion_top1": 4
+      },
+      "wallet_trifold": {
+        "n": 6,
+        "ridge_top1": 5,
+        "auto_text_top1": 2,
+        "fusion_top1": 5
+      },
+      "wallet_zipper": {
+        "n": 6,
+        "ridge_top1": 5,
+        "auto_text_top1": 0,
+        "fusion_top1": 3
+      },
+      "water_bottle": {
+        "n": 6,
+        "ridge_top1": 5,
+        "auto_text_top1": 6,
+        "fusion_top1": 6
+      }
+    }
+  },
+  "loo_permuted_control": {
+    "metrics": {
+      "local_cosine": {
+        "n": 60,
+        "errors": 38,
+        "recall": {
+          "1": 0.36666666666666664,
+          "3": 0.4166666666666667,
+          "5": 0.5166666666666667,
+          "10": 1.0
+        },
+        "mrr": 0.47755291005291006,
+        "top1_ties": 0
+      },
+      "ridge": {
+        "n": 60,
+        "errors": 15,
+        "recall": {
+          "1": 0.75,
+          "3": 0.9166666666666666,
+          "5": 0.9666666666666667,
+          "10": 1.0
+        },
+        "mrr": 0.8354365079365079,
+        "top1_ties": 0
+      },
+      "auto_text": {
+        "n": 60,
+        "errors": 50,
+        "recall": {
+          "1": 0.16666666666666666,
+          "3": 0.38333333333333336,
+          "5": 0.6166666666666667,
+          "10": 1.0
+        },
+        "mrr": 0.35628306878306876,
+        "top1_ties": 0
+      },
+      "fusion_16": {
+        "n": 60,
+        "errors": 17,
+        "recall": {
+          "1": 0.7166666666666667,
+          "3": 0.8666666666666667,
+          "5": 0.95,
+          "10": 1.0
+        },
+        "mrr": 0.8105753968253969,
+        "top1_ties": 0
+      }
+    },
+    "paired": {
+      "fusion_vs_ridge": {
+        "wins": 1,
+        "losses": 3
+      },
+      "fusion_vs_text": {
+        "wins": 34,
+        "losses": 1
+      },
+      "text_vs_ridge": {
+        "wins": 2,
+        "losses": 37
+      }
+    }
+  },
+  "one_shot": {
+    "trials": 6,
+    "queries_per_trial": 50,
+    "metrics": {
+      "local_cosine": {
+        "n": 300,
+        "errors": 216,
+        "recall": {
+          "1": 0.28,
+          "3": 0.51,
+          "5": 0.7633333333333333,
+          "10": 1.0
+        },
+        "mrr": 0.46832539682539687
+      },
+      "ridge": {
+        "n": 300,
+        "errors": 205,
+        "recall": {
+          "1": 0.31666666666666665,
+          "3": 0.6933333333333334,
+          "5": 0.8266666666666667,
+          "10": 1.0
+        },
+        "mrr": 0.5342420634920635
+      },
+      "auto_text": {
+        "n": 300,
+        "errors": 240,
+        "recall": {
+          "1": 0.2,
+          "3": 0.41333333333333333,
+          "5": 0.5733333333333334,
+          "10": 1.0
+        },
+        "mrr": 0.38395238095238093
+      },
+      "fusion_16": {
+        "n": 300,
+        "errors": 196,
+        "recall": {
+          "1": 0.3466666666666667,
+          "3": 0.66,
+          "5": 0.7933333333333333,
+          "10": 1.0
+        },
+        "mrr": 0.5354775132275132
+      }
+    },
+    "paired": {
+      "fusion_vs_ridge": {
+        "wins": 32,
+        "losses": 23
+      },
+      "fusion_vs_text": {
+        "wins": 53,
+        "losses": 9
+      },
+      "text_vs_ridge": {
+        "wins": 35,
+        "losses": 70
+      }
+    }
+  },
+  "one_shot_permuted_control": {
+    "metrics": {
+      "local_cosine": {
+        "n": 300,
+        "errors": 216,
+        "recall": {
+          "1": 0.28,
+          "3": 0.51,
+          "5": 0.7633333333333333,
+          "10": 1.0
+        },
+        "mrr": 0.46832539682539687
+      },
+      "ridge": {
+        "n": 300,
+        "errors": 205,
+        "recall": {
+          "1": 0.31666666666666665,
+          "3": 0.6933333333333334,
+          "5": 0.8266666666666667,
+          "10": 1.0
+        },
+        "mrr": 0.5342420634920635
+      },
+      "auto_text": {
+        "n": 300,
+        "errors": 263,
+        "recall": {
+          "1": 0.12333333333333334,
+          "3": 0.3333333333333333,
+          "5": 0.5033333333333333,
+          "10": 1.0
+        },
+        "mrr": 0.3129246031746032
+      },
+      "fusion_16": {
+        "n": 300,
+        "errors": 210,
+        "recall": {
+          "1": 0.3,
+          "3": 0.6233333333333333,
+          "5": 0.7866666666666666,
+          "10": 1.0
+        },
+        "mrr": 0.49971296296296297
+      }
+    },
+    "paired": {
+      "fusion_vs_ridge": {
+        "wins": 31,
+        "losses": 36
+      },
+      "fusion_vs_text": {
+        "wins": 55,
+        "losses": 2
+      },
+      "text_vs_ridge": {
+        "wins": 24,
+        "losses": 82
+      }
+    }
+  },
+  "ablations": {
+    "missing_20": {
+      "metrics": {
+        "local_cosine": {
+          "n": 60,
+          "errors": 38,
+          "recall": {
+            "1": 0.36666666666666664,
+            "3": 0.4166666666666667,
+            "5": 0.5166666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.47755291005291006,
+          "top1_ties": 0
+        },
+        "ridge": {
+          "n": 60,
+          "errors": 15,
+          "recall": {
+            "1": 0.75,
+            "3": 0.9166666666666666,
+            "5": 0.9666666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.8354365079365079,
+          "top1_ties": 0
+        },
+        "auto_text": {
+          "n": 60,
+          "errors": 45,
+          "recall": {
+            "1": 0.25,
+            "3": 0.48333333333333334,
+            "5": 0.6333333333333333,
+            "10": 1.0
+          },
+          "mrr": 0.44148809523809524,
+          "top1_ties": 0
+        },
+        "fusion_16": {
+          "n": 60,
+          "errors": 15,
+          "recall": {
+            "1": 0.75,
+            "3": 0.9166666666666666,
+            "5": 0.95,
+            "10": 1.0
+          },
+          "mrr": 0.8373611111111112,
+          "top1_ties": 0
+        }
+      },
+      "paired": {
+        "fusion_vs_ridge": {
+          "wins": 3,
+          "losses": 3
+        },
+        "fusion_vs_text": {
+          "wins": 30,
+          "losses": 0
+        },
+        "text_vs_ridge": {
+          "wins": 2,
+          "losses": 32
+        }
+      }
+    },
+    "missing_50": {
+      "metrics": {
+        "local_cosine": {
+          "n": 60,
+          "errors": 38,
+          "recall": {
+            "1": 0.36666666666666664,
+            "3": 0.4166666666666667,
+            "5": 0.5166666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.47755291005291006,
+          "top1_ties": 0
+        },
+        "ridge": {
+          "n": 60,
+          "errors": 15,
+          "recall": {
+            "1": 0.75,
+            "3": 0.9166666666666666,
+            "5": 0.9666666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.8354365079365079,
+          "top1_ties": 0
+        },
+        "auto_text": {
+          "n": 60,
+          "errors": 42,
+          "recall": {
+            "1": 0.3,
+            "3": 0.43333333333333335,
+            "5": 0.6166666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.4558664021164021,
+          "top1_ties": 0
+        },
+        "fusion_16": {
+          "n": 60,
+          "errors": 16,
+          "recall": {
+            "1": 0.7333333333333333,
+            "3": 0.9333333333333333,
+            "5": 0.95,
+            "10": 1.0
+          },
+          "mrr": 0.8307539682539683,
+          "top1_ties": 0
+        }
+      },
+      "paired": {
+        "fusion_vs_ridge": {
+          "wins": 2,
+          "losses": 3
+        },
+        "fusion_vs_text": {
+          "wins": 27,
+          "losses": 1
+        },
+        "text_vs_ridge": {
+          "wins": 3,
+          "losses": 30
+        }
+      }
+    },
+    "misleading_20": {
+      "metrics": {
+        "local_cosine": {
+          "n": 60,
+          "errors": 38,
+          "recall": {
+            "1": 0.36666666666666664,
+            "3": 0.4166666666666667,
+            "5": 0.5166666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.47755291005291006,
+          "top1_ties": 0
+        },
+        "ridge": {
+          "n": 60,
+          "errors": 15,
+          "recall": {
+            "1": 0.75,
+            "3": 0.9166666666666666,
+            "5": 0.9666666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.8354365079365079,
+          "top1_ties": 0
+        },
+        "auto_text": {
+          "n": 60,
+          "errors": 43,
+          "recall": {
+            "1": 0.2833333333333333,
+            "3": 0.5833333333333334,
+            "5": 0.7,
+            "10": 1.0
+          },
+          "mrr": 0.4837566137566138,
+          "top1_ties": 0
+        },
+        "fusion_16": {
+          "n": 60,
+          "errors": 17,
+          "recall": {
+            "1": 0.7166666666666667,
+            "3": 0.9,
+            "5": 0.9333333333333333,
+            "10": 1.0
+          },
+          "mrr": 0.8186507936507936,
+          "top1_ties": 0
+        }
+      },
+      "paired": {
+        "fusion_vs_ridge": {
+          "wins": 2,
+          "losses": 4
+        },
+        "fusion_vs_text": {
+          "wins": 27,
+          "losses": 1
+        },
+        "text_vs_ridge": {
+          "wins": 2,
+          "losses": 30
+        }
+      }
+    },
+    "misleading_50": {
+      "metrics": {
+        "local_cosine": {
+          "n": 60,
+          "errors": 38,
+          "recall": {
+            "1": 0.36666666666666664,
+            "3": 0.4166666666666667,
+            "5": 0.5166666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.47755291005291006,
+          "top1_ties": 0
+        },
+        "ridge": {
+          "n": 60,
+          "errors": 15,
+          "recall": {
+            "1": 0.75,
+            "3": 0.9166666666666666,
+            "5": 0.9666666666666667,
+            "10": 1.0
+          },
+          "mrr": 0.8354365079365079,
+          "top1_ties": 0
+        },
+        "auto_text": {
+          "n": 60,
+          "errors": 50,
+          "recall": {
+            "1": 0.16666666666666666,
+            "3": 0.36666666666666664,
+            "5": 0.6,
+            "10": 1.0
+          },
+          "mrr": 0.35733465608465603,
+          "top1_ties": 0
+        },
+        "fusion_16": {
+          "n": 60,
+          "errors": 16,
+          "recall": {
+            "1": 0.7333333333333333,
+            "3": 0.8666666666666667,
+            "5": 0.9333333333333333,
+            "10": 1.0
+          },
+          "mrr": 0.8235119047619047,
+          "top1_ties": 0
+        }
+      },
+      "paired": {
+        "fusion_vs_ridge": {
+          "wins": 2,
+          "losses": 3
+        },
+        "fusion_vs_text": {
+          "wins": 34,
+          "losses": 0
+        },
+        "text_vs_ridge": {
+          "wins": 1,
+          "losses": 36
+        }
+      }
+    }
+  },
+  "maxrss": 2427912192
+}

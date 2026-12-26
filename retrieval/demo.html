@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Spaitra · Wallet retrieval</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui;color:var(--foreground,#203036);margin:0}main{max-width:860px;margin:auto}button,select{font:inherit;padding:7px 12px;background:transparent;border:1px solid #819195;border-radius:7px;color:inherit;cursor:pointer}button[aria-pressed=true]{color:white;background:#126861;border-color:#126861}nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 18px}select{margin-left:auto}section{display:grid;grid-template-columns:1fr 1fr;gap:22px}figure{position:relative;margin:0;align-self:start}#scene{display:block;width:100%;border-radius:12px}#box{position:absolute;border:2px solid #7bffda;box-shadow:0 0 0 1px #16362d}h2{font-size:20px;margin:0 0 6px}p{font-size:13px;line-height:1.55;opacity:.8}article{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;margin:10px 0}article img{width:36px;height:36px;object-fit:cover;border-radius:7px}b{font:14px ui-monospace,monospace}i{display:block;height:5px;background:#239887;border-radius:8px;margin-top:5px}article:not(:first-child) i{background:#90a6a9}small{font-weight:600;letter-spacing:.09em;text-transform:uppercase;font-size:11px}input{width:100%;accent-color:#126861}label{font-size:13px} @media(max-width:520px){section{grid-template-columns:1fr}figure{width:82%;margin:auto}select{margin:0}}
+</style><main><nav><button aria-pressed=false>1 foot</button><button aria-pressed=true>3 feet</button><select aria-label="Ranking method"><option>Combined</option><option>Image only</option><option>Text only</option></select></nav>
+<section><div><figure><img id=scene alt="Wallet on the table"><div id=box></div></figure><p id=caption></p><label>Text weight <b id=weight></b><input type=range min=0 max=32 value=16></label></div>
+<div><small>Top match</small><h2 id=winner></h2><div id=rows></div><p id=margin></p></div></section>
+<p>Mechanics demonstration only · Six taught objects · Two real fixture photos · Precomputed SigLIP2 features and hand-authored descriptions (not automatic zero-effort enrollment). The browser recalculates scores and ranks from cached component scores. The outline marks the strongest text crop for the winner. Display copies are softened for privacy. Scores are uncalibrated.</p></main>
+<script>
+const data=DATA,buttons=document.querySelectorAll('button'),mode=document.querySelector('select'),slider=document.querySelector('input'),get=id=>document.getElementById(id)
+let q=1
+function draw(){
+buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(q===i)))
+get('scene').src=data.photos[6+q]
+slider.disabled=mode.selectedIndex!==0
+get('weight').textContent=slider.disabled?'—':slider.value
+const list=data.names.map((name,i)=>{
+const dots=data.text[q].map(row=>row[i]),best=Math.max(...dots),v=data.visual[q][i]
+return {name,i,crop:dots.indexOf(best),score:[v+Number(slider.value)*best,v,best][mode.selectedIndex]}
+}).sort((a,b)=>b.score-a.score)
+const first=list[0],s=[.4,.25,.15][Math.floor(first.crop/5)],[x,y]=[[0,0],[-.08,0],[.08,0],[0,.08],[0,-.08]][first.crop%5]
+get('box').style.cssText='width:'+s*100+'%;height:'+s*100+'%;left:'+((1-s)/2+x)*100+'%;top:'+((1-s)/2+y)*100+'%;display:'+(mode.selectedIndex===1?'none':'block')
+get('winner').textContent=first.name
+get('caption').textContent='Actual object · Wallet  /  Rank '+(1+list.findIndex(o=>o.name==='Wallet'))+' of 6'
+get('rows').innerHTML=list.map(o=>'<article><img alt="" src="'+data.photos[o.i]+'"><div>'+o.name+'<i style="width:'+Math.max(0,100*o.score/first.score)+'%"></i></div><b>'+o.score.toFixed(3)+'</b></article>').join('')
+get('margin').textContent='Lead over '+list[1].name+' · '+(first.score-list[1].score).toFixed(3)
+}
+buttons.forEach((b,i)=>b.onclick=()=>{q=i;draw()})
+mode.onchange=slider.oninput=draw
+draw()
+</script></html>

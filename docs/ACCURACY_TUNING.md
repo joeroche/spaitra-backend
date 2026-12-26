@@ -54,6 +54,8 @@ Teach can retain several views of one label instead of collapsing every example
 into one average. Retrieval scores stored examples, groups them by label, and
 then applies a label-aware decision policy.
 
+The scanner trace ranks individual prototypes, so repeated labels may occupy several slots. The separate [Mac study](../retrieval/README.md) ranks unique labels.
+
 The scan path now exposes three separate stages:
 
 - **Retrieve:** rank personal memories and retain top-k evidence.
@@ -95,9 +97,7 @@ A full-stack run recorded in May 2026 reported:
 - accepted match rate: 1.00
 - abstention rate: 0.00
 
-These are historical results, not current performance claims. The correct label
-appearing in the top ten for every test query showed that the representation
-retained useful retrieval signal. Accepting every query with low precision
+These are historical results, not current performance claims. A ten-label gallery makes recall at ten uninformative when every label is ranked. Accepting every query with low precision
 showed that the decision policy did not yet convert that signal into a safe
 operating point.
 

@@ -10,3 +10,11 @@ Base 41fa829, personal split. The local archive holds 120 real photos and the sa
 ## Frozen selection before holdout
 
 The 388-row development grid tied at 53/60 and MRR 0.93667 for weights 16 and 32. Choose the smaller 16. Use pinned SigLIP2, 15 crops, normalized mean of first ten for kernel ridge (penalty 0.001) and maximum over all fifteen for prompt cosine. Compare global DINOv2, the same shifted SigLIP2 nearest prototype, prompt only, ridge only and fusion. Use the full ten labels for every query. Score top-1, recall, reciprocal rank and paired differences. Do not adjust the model after this point.
+
+## Secondary projection study
+
+Requested after the first holdout read. Compare the same shifted views across DINOv2-S, ResNet-18 and SigLIP2. For each, evaluate raw cosine, the standard all-positive nearest-negative triplet, semi-hard mining and ridge on the historical holdout. Freeze both triplet runs at 20 steps, learning rate 0.001, margin 0.2 before this secondary evaluation. Keep the results exploratory. The original comparison remains unchanged.
+
+## Dual-mode localization, OCR, and scaled SigLIP2 study
+
+Frozen on the 60 dev photos before a single exploratory pass on the 60 historical test photos: 23-view hybrid crop bank (15 shifted center crops, 4 Grounding DINO-tiny class-agnostic `"object . item ."` crops, Apple Vision foreground-masked and unmasked crops, plus 0.65 and 1.0 context views), mean-centered kernel ridge (`penalty=0.01`), full-resolution Apple Vision OCR (`min_chars=20`, `w_ocr=2.0`), and optional voice-named category similarity (`w_txt=8.0`). Evaluated across `siglip2-so400m-patch14-384`, `siglip2-so400m-patch16-512`, and `siglip2-giant-opt-patch16-384`, with 1-shot/3-shot and 10-fold leave-one-class-out hard-negative open-set benchmarks.

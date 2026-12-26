@@ -22,13 +22,17 @@ DESCRIPTIONS = {
 }
 
 
-def text_features(names: list[str]) -> Matrix:
+def text_features(
+    names: list[str], descriptions: dict[str, str] | None = None
+) -> Matrix:
+    if descriptions is None:
+        descriptions = DESCRIPTIONS
     tokenizer = cast(Callable[..., Any], AutoTokenizer.from_pretrained)(
         SIGLIP, revision=SIG_REV
     )
     model = SiglipTextModel.from_pretrained(SIGLIP, revision=SIG_REV).eval()
     inputs = tokenizer(
-        [f"a photo of {DESCRIPTIONS[n]}." for n in names],
+        [f"a photo of {descriptions[n]}." for n in names],
         padding="max_length",
         max_length=64,
         return_tensors="pt",

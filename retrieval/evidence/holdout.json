@@ -1,0 +1,480 @@
+{
+  "manifest": "93639208ac4e031ba1b72fdca406f54507c9966b754e9be79be39a488c56ef42",
+  "models": [
+    "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+    "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
+  ],
+  "device": "mps",
+  "metrics": {
+    "global": {
+      "n": 60,
+      "errors": 57,
+      "recall": {
+        "1": 0.05,
+        "3": 0.15,
+        "5": 0.4,
+        "10": 1.0
+      },
+      "mrr": 0.21689814814814815,
+      "groups": {
+        "glasses_prescription": [
+          0,
+          6
+        ],
+        "1ft": [
+          3,
+          17
+        ],
+        "dim": [
+          2,
+          33
+        ],
+        "clean": [
+          3,
+          29
+        ],
+        "3ft": [
+          0,
+          22
+        ],
+        "bright": [
+          1,
+          27
+        ],
+        "messy": [
+          0,
+          31
+        ],
+        "6ft": [
+          0,
+          21
+        ],
+        "keys_house": [
+          0,
+          6
+        ],
+        "keys_safe": [
+          0,
+          6
+        ],
+        "magnesium_bottle": [
+          2,
+          6
+        ],
+        "receipt_eye_doctor": [
+          0,
+          6
+        ],
+        "receipt_salon": [
+          0,
+          6
+        ],
+        "sunglasses_sun": [
+          0,
+          6
+        ],
+        "wallet_trifold": [
+          0,
+          6
+        ],
+        "wallet_zipper": [
+          0,
+          6
+        ],
+        "water_bottle": [
+          1,
+          6
+        ]
+      }
+    },
+    "local_cosine": {
+      "n": 60,
+      "errors": 50,
+      "recall": {
+        "1": 0.16666666666666666,
+        "3": 0.45,
+        "5": 0.65,
+        "10": 1.0
+      },
+      "mrr": 0.3744179894179894,
+      "groups": {
+        "glasses_prescription": [
+          1,
+          6
+        ],
+        "1ft": [
+          9,
+          17
+        ],
+        "dim": [
+          7,
+          33
+        ],
+        "clean": [
+          8,
+          29
+        ],
+        "3ft": [
+          0,
+          22
+        ],
+        "bright": [
+          3,
+          27
+        ],
+        "messy": [
+          2,
+          31
+        ],
+        "6ft": [
+          1,
+          21
+        ],
+        "keys_house": [
+          0,
+          6
+        ],
+        "keys_safe": [
+          1,
+          6
+        ],
+        "magnesium_bottle": [
+          1,
+          6
+        ],
+        "receipt_eye_doctor": [
+          0,
+          6
+        ],
+        "receipt_salon": [
+          0,
+          6
+        ],
+        "sunglasses_sun": [
+          1,
+          6
+        ],
+        "wallet_trifold": [
+          2,
+          6
+        ],
+        "wallet_zipper": [
+          3,
+          6
+        ],
+        "water_bottle": [
+          1,
+          6
+        ]
+      }
+    },
+    "prompt": {
+      "n": 60,
+      "errors": 12,
+      "recall": {
+        "1": 0.8,
+        "3": 0.9666666666666667,
+        "5": 0.9666666666666667,
+        "10": 1.0
+      },
+      "mrr": 0.8824074074074074,
+      "groups": {
+        "glasses_prescription": [
+          5,
+          6
+        ],
+        "1ft": [
+          15,
+          17
+        ],
+        "dim": [
+          26,
+          33
+        ],
+        "clean": [
+          24,
+          29
+        ],
+        "3ft": [
+          17,
+          22
+        ],
+        "bright": [
+          22,
+          27
+        ],
+        "messy": [
+          24,
+          31
+        ],
+        "6ft": [
+          16,
+          21
+        ],
+        "keys_house": [
+          4,
+          6
+        ],
+        "keys_safe": [
+          6,
+          6
+        ],
+        "magnesium_bottle": [
+          6,
+          6
+        ],
+        "receipt_eye_doctor": [
+          6,
+          6
+        ],
+        "receipt_salon": [
+          0,
+          6
+        ],
+        "sunglasses_sun": [
+          6,
+          6
+        ],
+        "wallet_trifold": [
+          4,
+          6
+        ],
+        "wallet_zipper": [
+          5,
+          6
+        ],
+        "water_bottle": [
+          6,
+          6
+        ]
+      }
+    },
+    "ridge": {
+      "n": 60,
+      "errors": 22,
+      "recall": {
+        "1": 0.6333333333333333,
+        "3": 0.85,
+        "5": 0.95,
+        "10": 1.0
+      },
+      "mrr": 0.7637698412698413,
+      "groups": {
+        "glasses_prescription": [
+          4,
+          6
+        ],
+        "1ft": [
+          15,
+          17
+        ],
+        "dim": [
+          21,
+          33
+        ],
+        "clean": [
+          25,
+          29
+        ],
+        "3ft": [
+          11,
+          22
+        ],
+        "bright": [
+          17,
+          27
+        ],
+        "messy": [
+          13,
+          31
+        ],
+        "6ft": [
+          12,
+          21
+        ],
+        "keys_house": [
+          1,
+          6
+        ],
+        "keys_safe": [
+          4,
+          6
+        ],
+        "magnesium_bottle": [
+          5,
+          6
+        ],
+        "receipt_eye_doctor": [
+          2,
+          6
+        ],
+        "receipt_salon": [
+          0,
+          6
+        ],
+        "sunglasses_sun": [
+          5,
+          6
+        ],
+        "wallet_trifold": [
+          5,
+          6
+        ],
+        "wallet_zipper": [
+          6,
+          6
+        ],
+        "water_bottle": [
+          6,
+          6
+        ]
+      }
+    },
+    "fusion": {
+      "n": 60,
+      "errors": 14,
+      "recall": {
+        "1": 0.7666666666666667,
+        "3": 0.9666666666666667,
+        "5": 0.9833333333333333,
+        "10": 1.0
+      },
+      "mrr": 0.8621031746031745,
+      "groups": {
+        "glasses_prescription": [
+          5,
+          6
+        ],
+        "1ft": [
+          15,
+          17
+        ],
+        "dim": [
+          25,
+          33
+        ],
+        "clean": [
+          27,
+          29
+        ],
+        "3ft": [
+          16,
+          22
+        ],
+        "bright": [
+          21,
+          27
+        ],
+        "messy": [
+          19,
+          31
+        ],
+        "6ft": [
+          15,
+          21
+        ],
+        "keys_house": [
+          4,
+          6
+        ],
+        "keys_safe": [
+          4,
+          6
+        ],
+        "magnesium_bottle": [
+          6,
+          6
+        ],
+        "receipt_eye_doctor": [
+          2,
+          6
+        ],
+        "receipt_salon": [
+          2,
+          6
+        ],
+        "sunglasses_sun": [
+          6,
+          6
+        ],
+        "wallet_trifold": [
+          5,
+          6
+        ],
+        "wallet_zipper": [
+          6,
+          6
+        ],
+        "water_bottle": [
+          6,
+          6
+        ]
+      }
+    }
+  },
+  "paired_vs": {
+    "global": {
+      "wins": 43,
+      "losses": 0,
+      "delta": 0.7166666666666667,
+      "object_bootstrap_95": [
+        0.5666666666666667,
+        0.85
+      ]
+    },
+    "local_cosine": {
+      "wins": 36,
+      "losses": 0,
+      "delta": 0.6,
+      "object_bootstrap_95": [
+        0.4833333333333333,
+        0.7166666666666666
+      ]
+    },
+    "prompt": {
+      "wins": 5,
+      "losses": 7,
+      "delta": -0.03333333333333333,
+      "object_bootstrap_95": [
+        -0.21666666666666665,
+        0.11666666666666665
+      ]
+    },
+    "ridge": {
+      "wins": 8,
+      "losses": 0,
+      "delta": 0.13333333333333333,
+      "object_bootstrap_95": [
+        0.05,
+        0.2333333333333333
+      ]
+    }
+  },
+  "p50_p95_ms": {
+    "global_encode": [
+      255.63683349173516,
+      524.6228854637592
+    ],
+    "local_encode": [
+      641.6834585834295,
+      1038.2443103007972
+    ],
+    "cached_rank": [
+      0.08714549999999999,
+      0.10608270000000003
+    ],
+    "encode_plus_rank": [
+      641.7698540834294,
+      1038.3317579007971
+    ]
+  },
+  "rank_medians_ms": [
+    0.08906249999999999,
+    0.08710399999999999,
+    0.086333,
+    0.0866455,
+    0.087583
+  ],
+  "maxrss": 826556416,
+  "index_bytes": 122880
+}
