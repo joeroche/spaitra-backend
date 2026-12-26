@@ -6,3 +6,7 @@ Base 41fa829, personal split. The local archive holds 120 real photos and the sa
 2. Rank ten known instances from full camera frames. Use leave-one-photo-out on the 60 train photos for selection. Exclude the query from all fits. Compare global DINOv2-S cosine with max per label against spatial features, stronger encoders, local matching and learned scores. Rank by development top-1 then reciprocal rank. Prefer a simpler tie. Measure end-to-end retrieval separately from cached ranking.
 3. Freeze the selected recipe before scoring 60 historical test photos against the 60 train photos. Report paired changes, uncertainty, per-condition failures and compute. This tests neither novel objects nor live detection. Never pool these results with historical scanner scores. Use only public imagery for external demos.
 4. Check the implementation, remove explanatory code comments, update docs and record machine-readable evidence. Keep all work local.
+
+## Frozen selection before holdout
+
+The 388-row development grid tied at 53/60 and MRR 0.93667 for weights 16 and 32. Choose the smaller 16. Use pinned SigLIP2, 15 crops, normalized mean of first ten for kernel ridge (penalty 0.001) and maximum over all fifteen for prompt cosine. Compare global DINOv2, the same shifted SigLIP2 nearest prototype, prompt only, ridge only and fusion. Use the full ten labels for every query. Score top-1, recall, reciprocal rank and paired differences. Do not adjust the model after this point.
