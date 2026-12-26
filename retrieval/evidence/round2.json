@@ -1,0 +1,695 @@
+{
+  "protocol": "round2_dev_and_frozen_exploratory_test",
+  "split_view_so512_zero_typing": {
+    "weights": {
+      "blind15": 0.6,
+      "gdino4": 0.4,
+      "penalty": 0.01
+    },
+    "dev_loo": {
+      "n": 60,
+      "correct": 51,
+      "r1": 0.85,
+      "r3": 0.9666666666666667,
+      "r5": 0.9833333333333333,
+      "mrr": 0.9006944444444444,
+      "fp": 9,
+      "receipts": [
+        9,
+        12
+      ],
+      "conditions": {
+        "1ft": [
+          23,
+          23
+        ],
+        "3ft": [
+          14,
+          18
+        ],
+        "6ft": [
+          14,
+          19
+        ],
+        "bright": [
+          26,
+          33
+        ],
+        "clean": [
+          30,
+          31
+        ],
+        "dim": [
+          25,
+          27
+        ],
+        "messy": [
+          21,
+          29
+        ]
+      },
+      "classes": {
+        "glasses_prescription": [
+          5,
+          6
+        ],
+        "keys_house": [
+          6,
+          6
+        ],
+        "keys_safe": [
+          4,
+          6
+        ],
+        "magnesium_bottle": [
+          6,
+          6
+        ],
+        "receipt_eye_doctor": [
+          5,
+          6
+        ],
+        "receipt_salon": [
+          4,
+          6
+        ],
+        "sunglasses_sun": [
+          5,
+          6
+        ],
+        "wallet_trifold": [
+          6,
+          6
+        ],
+        "wallet_zipper": [
+          4,
+          6
+        ],
+        "water_bottle": [
+          6,
+          6
+        ]
+      },
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        2,
+        8,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "exploratory_test": {
+      "n": 60,
+      "correct": 44,
+      "r1": 0.7333333333333333,
+      "r3": 0.8166666666666667,
+      "r5": 0.95,
+      "mrr": 0.8081216931216931,
+      "fp": 16,
+      "receipts": [
+        4,
+        12
+      ],
+      "conditions": {
+        "1ft": [
+          17,
+          17
+        ],
+        "3ft": [
+          12,
+          22
+        ],
+        "6ft": [
+          15,
+          21
+        ],
+        "bright": [
+          18,
+          27
+        ],
+        "clean": [
+          26,
+          29
+        ],
+        "dim": [
+          26,
+          33
+        ],
+        "messy": [
+          18,
+          31
+        ]
+      },
+      "classes": {
+        "glasses_prescription": [
+          5,
+          6
+        ],
+        "keys_house": [
+          3,
+          6
+        ],
+        "keys_safe": [
+          5,
+          6
+        ],
+        "magnesium_bottle": [
+          5,
+          6
+        ],
+        "receipt_eye_doctor": [
+          4,
+          6
+        ],
+        "receipt_salon": [
+          0,
+          6
+        ],
+        "sunglasses_sun": [
+          6,
+          6
+        ],
+        "wallet_trifold": [
+          5,
+          6
+        ],
+        "wallet_zipper": [
+          6,
+          6
+        ],
+        "water_bottle": [
+          5,
+          6
+        ]
+      },
+      "ranks": [
+        1,
+        7,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        1,
+        2,
+        1,
+        5,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        2,
+        2,
+        3,
+        9,
+        4,
+        5,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        6,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "equal_ensemble_so512_giant_voice_ocr": {
+    "weights": {
+      "so512": 0.5,
+      "giant": 0.5,
+      "w_txt": 8.0,
+      "w_ocr": 2.0
+    },
+    "dev_loo": {
+      "n": 60,
+      "correct": 57,
+      "r1": 0.95,
+      "r3": 0.9833333333333333,
+      "r5": 1.0,
+      "mrr": 0.9700000000000001,
+      "fp": 3,
+      "receipts": [
+        11,
+        12
+      ],
+      "conditions": {
+        "1ft": [
+          23,
+          23
+        ],
+        "3ft": [
+          16,
+          18
+        ],
+        "6ft": [
+          18,
+          19
+        ],
+        "bright": [
+          30,
+          33
+        ],
+        "clean": [
+          31,
+          31
+        ],
+        "dim": [
+          27,
+          27
+        ],
+        "messy": [
+          26,
+          29
+        ]
+      },
+      "classes": {
+        "glasses_prescription": [
+          6,
+          6
+        ],
+        "keys_house": [
+          6,
+          6
+        ],
+        "keys_safe": [
+          6,
+          6
+        ],
+        "magnesium_bottle": [
+          6,
+          6
+        ],
+        "receipt_eye_doctor": [
+          6,
+          6
+        ],
+        "receipt_salon": [
+          5,
+          6
+        ],
+        "sunglasses_sun": [
+          5,
+          6
+        ],
+        "wallet_trifold": [
+          6,
+          6
+        ],
+        "wallet_zipper": [
+          5,
+          6
+        ],
+        "water_bottle": [
+          6,
+          6
+        ]
+      },
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        5,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "exploratory_test": {
+      "n": 60,
+      "correct": 50,
+      "r1": 0.8333333333333334,
+      "r3": 0.9666666666666667,
+      "r5": 0.9833333333333333,
+      "mrr": 0.9041666666666667,
+      "fp": 10,
+      "receipts": [
+        6,
+        12
+      ],
+      "conditions": {
+        "1ft": [
+          17,
+          17
+        ],
+        "3ft": [
+          18,
+          22
+        ],
+        "6ft": [
+          15,
+          21
+        ],
+        "bright": [
+          22,
+          27
+        ],
+        "clean": [
+          26,
+          29
+        ],
+        "dim": [
+          28,
+          33
+        ],
+        "messy": [
+          24,
+          31
+        ]
+      },
+      "classes": {
+        "glasses_prescription": [
+          5,
+          6
+        ],
+        "keys_house": [
+          3,
+          6
+        ],
+        "keys_safe": [
+          6,
+          6
+        ],
+        "magnesium_bottle": [
+          6,
+          6
+        ],
+        "receipt_eye_doctor": [
+          5,
+          6
+        ],
+        "receipt_salon": [
+          1,
+          6
+        ],
+        "sunglasses_sun": [
+          6,
+          6
+        ],
+        "wallet_trifold": [
+          6,
+          6
+        ],
+        "wallet_zipper": [
+          6,
+          6
+        ],
+        "water_bottle": [
+          6,
+          6
+        ]
+      },
+      "ranks": [
+        1,
+        6,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        3,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "voice_named_low_shot_dev": {
+    "so384": {
+      "shot1": [
+        235,
+        300,
+        0.7833
+      ],
+      "shot3": [
+        153,
+        180,
+        0.85
+      ]
+    },
+    "so512": {
+      "shot1": [
+        238,
+        300,
+        0.7933
+      ],
+      "shot3": [
+        158,
+        180,
+        0.8778
+      ]
+    },
+    "giant": {
+      "shot1": [
+        243,
+        300,
+        0.81
+      ],
+      "shot3": [
+        163,
+        180,
+        0.9056
+      ]
+    }
+  },
+  "openset_additional_signals_dev": {
+    "so384_cos_plus_ridge": {
+      "auroc": 0.7532,
+      "frr_at_5_far": 0.5981,
+      "known_closed_acc": 0.7185
+    },
+    "so512_cos_plus_ridge": {
+      "auroc": 0.7524,
+      "frr_at_5_far": 0.6056,
+      "known_closed_acc": 0.7222
+    },
+    "giant_text_top1": {
+      "auroc": 0.7683,
+      "frr_at_5_far": 0.9333,
+      "known_closed_acc": 0.8796
+    }
+  },
+  "round2_ablations": {
+    "masked_gdino_sift_ransac_dev": {
+      "loo": [
+        13,
+        60
+      ],
+      "r3": [
+        26,
+        60
+      ]
+    },
+    "clahe_ocr_receipt_nonzero": {
+      "dev_raw": [
+        8,
+        12
+      ],
+      "dev_clahe": [
+        8,
+        12
+      ],
+      "test_raw": [
+        1,
+        12
+      ],
+      "test_clahe": [
+        1,
+        12
+      ]
+    },
+    "so512_3shot_penalty_005_dev": [
+      141,
+      180
+    ]
+  }
+}

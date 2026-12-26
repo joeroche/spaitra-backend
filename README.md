@@ -115,16 +115,21 @@ cancels the narrow embedding cone without iterative training.
 | Pipeline | Zero-Typing Top-1 | R@3 | 3-Shot | 1-Shot | Voice-Named + OCR | Open-Set AUROC (ZT) | Open-Set F1 (VN+OCR) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Baseline `siglip2-base-224` (blind crops) | 45/60 (75.0%) | 91.7% | 62.2% | 31.7% | 53/60 (88.3%, no OCR) | 0.617 | 0.735 (ZT) |
-| `siglip2-so400m-patch14-384` (23-view + centered) | **50/60 (83.3%)** | **96.7%** | 76.7% | 50.7% | 55/60 (91.7%) | **0.747** | 0.866 |
-| `siglip2-so400m-patch16-512` (23-view + centered) | 49/60 (81.7%) | **96.7%** | **77.2%** | **52.3%** | 56/60 (93.3%) | 0.736 | **0.888** |
-| **`siglip2-giant-opt-patch16-384`** (23-view + centered) | 49/60 (81.7%) | 95.0% | 75.6% | 48.3% | **57/60 (95.0%)** | 0.724 | 0.881 |
+| `siglip2-so400m-patch14-384` (23-view + centered) | 50/60 (83.3%) | **96.7%** | 76.7% | 50.7% | 55/60 (91.7%) | 0.747 | 0.866 |
+| `siglip2-so400m-patch16-512` (split-view `0.6*blind+0.4*gd`) | **51/60 (85.0%)** | **96.7%** | **78.3%** (`p=0.05`) | **52.3%** | 56/60 (93.3%) | **0.752** (`cos+ridge`) | **0.888** |
+| `siglip2-giant-opt-patch16-384` (23-view + centered) | 49/60 (81.7%) | 95.0% | 75.6% | 48.3% | **57/60 (95.0%)** | **0.768** (`text_top1`) | 0.881 |
+| **Ensemble `so400m-512 + giant-384`** (equal 50/50, VN8+OCR2) | — | — | — | — | **57/60 (95.0%)** | — | — |
 
 With `siglip2-giant-opt-patch16-384` (voice-named + OCR), development accuracy
 reaches **31/31 (100%) on clean backgrounds**, **23/23 (100%) at 1 ft**,
 **27/27 (100%) in dim lighting**, **11/12 (91.7%) on paper receipts**, and
-**MRR 0.970**. Under zero-typing hard-negative open-set evaluation (10-fold
-leave-one-class-out against unseen lookalikes), `siglip2-so400m-patch14-384`
-cuts FRR at 5% FAR from **0.907 → 0.526**.
+**MRR 0.970**. With just a short spoken object label during enrollment,
+**1-shot jumps to 81.0% (243/300)** and **3-shot reaches 90.6% (163/180)**—up
+from 31.7% and 62.2% in the zero-typing baseline. Under hard-negative open-set
+evaluation (10-fold leave-one-class-out against unseen lookalikes), zero-typing
+`siglip2-so400m-patch14-384` reaches **AUROC 0.753** (`cos+ridge`) and cuts FRR
+at 5% FAR from **0.907 → 0.526**, while `siglip2-giant-opt-patch16-384` reaches
+**AUROC 0.768** (`text_top1`).
 
 ### Frozen Exploratory Holdout (60 historical test photos, zero test tuning)
 
@@ -132,16 +137,19 @@ cuts FRR at 5% FAR from **0.907 → 0.526**.
 |---|---:|---:|---:|---:|---:|---:|
 | Baseline `siglip2-base-224` (blind crops) | 38/60 (63.3%) | 15/17 | 13/31 | 48/60 (80.0%) | 46/60 (76.7%, no OCR) | 42/48 (87.5%) |
 | `siglip2-so400m-patch14-384` | 43/60 (71.7%) | **17/17** | 16/31 | 48/60 (80.0%) | 48/60 (80.0%) | 41/48 (85.4%) |
-| `siglip2-so400m-patch16-512` | **44/60 (73.3%)** | **17/17** | **18/31** | **50/60 (83.3%)** | 48/60 (80.0%) | 42/48 (87.5%) |
-| **`siglip2-giant-opt-patch16-384`** | 43/60 (71.7%) | 16/17 | 17/31 | 49/60 (81.7%) | **49/60 (81.7%)** | **44/48 (91.7%)** |
+| `siglip2-so400m-patch16-512` (split-view) | **44/60 (73.3%)** | **17/17** | **18/31** | **50/60 (83.3%)** | 48/60 (80.0%) | 42/48 (87.5%) |
+| `siglip2-giant-opt-patch16-384` | 43/60 (71.7%) | 16/17 | 17/31 | 49/60 (81.7%) | 49/60 (81.7%) | **44/48 (91.7%)** |
+| **Ensemble `so400m-512 + giant-384`** (equal 50/50) | — | — | — | — | **50/60 (83.3%)** | — |
 
 On the exploratory holdout, zero-typing `siglip2-so400m-patch16-512` lifts
 top-1 by **+10.0 points** (**+16.2 points on cluttered backgrounds**, **17/17 at
-1 ft**), while `siglip2-giant-opt-patch16-384` (voice-named + OCR) reaches
-**100% Recall@5** and **44/48 (91.7%)** across the eight non-receipt objects.
-Ten of the twelve historical test receipts were dim, and nine fell below Apple
-Vision's readability threshold (the single readable dim receipt matched
-correctly).
+1 ft**), while the equal 50/50 **`so400m-512 + giant-384`** voice-named + OCR
+ensemble lifts top-1 to **50/60 (83.3%, +6.6 points over the 46/60 fusion
+baseline)**. Single-model `siglip2-giant-opt-patch16-384` reaches **100%
+Recall@5** and **44/48 (91.7%)** across the eight non-receipt objects. Ten of
+the twelve historical test receipts were dim, and nine fell below Apple
+Vision's readability threshold even after CLAHE+gamma enhancement (the single
+readable dim receipt matched correctly).
 
 ### Why These Changes Worked
 
@@ -166,6 +174,7 @@ correctly).
 
 [Complete retrieval study](retrieval/README.md) ·
 [Upgraded dual-mode results](retrieval/evidence/upgrade.json) ·
+[Round 2 ensemble & low-shot results](retrieval/evidence/round2.json) ·
 [Ablations & negative results](retrieval/evidence/ablations.json) ·
 [Development grid](retrieval/evidence/development.json) ·
 [Holdout results](retrieval/evidence/holdout.json) ·

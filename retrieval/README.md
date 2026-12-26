@@ -289,11 +289,28 @@ Key findings and negative results ([evidence/ablations.json](evidence/ablations.
   `0.714`, `332 ms/query` on A4500), and `CLIP-ViT-L-336` (`47/60` ZT, `51/60`
   VN+OCR) all underperformed single-model SigLIP2-SO400M / Giant.
 
+- **Round 2 follow-ups ([evidence/round2.json](evidence/round2.json)):**
+  - Split-view zero-typing ridge (`0.6*blind15 + 0.4*gdino4`) on
+    `siglip2-so400m-patch16-512` reached **51/60 (85.0%)** dev LOO and
+    **44/60 (73.3%)** exploratory test (+10.0 points over baseline on both).
+  - Equal 50/50 ensemble (`siglip2-so400m-patch16-512` +
+    `siglip2-giant-opt-patch16-384`, `VN8 + OCR2`) reached **57/60 (95.0%)**
+    dev LOO and **50/60 (83.3%)** exploratory test.
+  - Voice-named low-shot enrollment on `siglip2-giant-opt-patch16-384` reached
+    **243/300 (81.0%) 1-shot** and **163/180 (90.6%) 3-shot** on dev.
+  - Additional open-set signals (10-fold leave-one-class-out on dev):
+    `giant_text_top1` **AUROC 0.768**, `so384 cos+ridge` **AUROC 0.753**,
+    `so512 cos+ridge` **AUROC 0.752**.
+  - Foreground-masked + GDINO-cropped SIFT+RANSAC improved from `8/60 → 13/60`
+    (`R@3 17/60 → 26/60`), and CLAHE+gamma+sharpen OCR kept receipt coverage at
+    `8/12` dev / `1/12` test (dim 3–6 ft thermal paper is resolution-limited).
+
 ## 6. Artifacts
 
 Tracked aggregate JSON evidence (no private images, captions, or embeddings):
 
 - [evidence/upgrade.json](evidence/upgrade.json) — upgraded SigLIP2 dev + open-set + exploratory test
+- [evidence/round2.json](evidence/round2.json) — split-view ridge, 50/50 ensemble, voice low-shot, and open-set signals
 - [evidence/ablations.json](evidence/ablations.json) — localization, OCR, local-geometry, and VLM ablations
 - [evidence/development.json](evidence/development.json) — 388-variant dev grid
 - [evidence/holdout.json](evidence/holdout.json) — frozen assisted holdout
