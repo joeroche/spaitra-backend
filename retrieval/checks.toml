@@ -1,0 +1,5 @@
+target-version = "py312"
+[lint]
+select = ["E4","E7","E9","F","I","UP","B","SIM","C4","NPY","RUF","S","PIE","PERF","PTH","DTZ","T20","ERA"]
+[lint.per-file-ignores]
+"test_*.py" = ["S101"]

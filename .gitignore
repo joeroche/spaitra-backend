@@ -121,3 +121,5 @@ src/visual_memory/tests/media_archives/
 
 # Temporary local worktrees and snapshots
 wt/
+
+.audit/
