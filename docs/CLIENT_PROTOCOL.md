@@ -2,8 +2,7 @@
 
 Spaitra's backend owns inference, persistence, intent routing, session state,
 and narration. The companion mobile client owns camera and microphone capture,
-local TTS and haptics, and presentation of the state the backend sends. This
-document records that boundary; it is not a claim of frontend ownership.
+local TTS and haptics, and presentation of the state the backend sends.
 
 ## Transport and authentication
 

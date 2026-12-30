@@ -185,14 +185,13 @@ with runtime details in [Deployment](docs/DEPLOYMENT.md).
 - The current verifier stage is a placeholder. Local-feature verification,
   larger embeddings, or a learned reranker could improve precision, but the
   project was constrained by GPU memory and per-frame inference cost.
-- Current performance requires a fresh full-stack benchmark run; historical
-  results are retained only to explain the tuning process.
+- Current performance requires a fresh full-stack benchmark run.
+- Historical results explain the tuning process.
 - Full execution depends on gated checkpoints and a GPU-capable environment.
 - The repository has no source-code license, and its model stack includes
   component-specific terms tracked in [LICENSES.md](docs/LICENSES.md).
 
 ## Project History
 
-This repository continues the backend after the TSA event. The frozen 2026
-competition submission remains in the
+The 2026 TSA competition submission is in the
 [original team repository](https://github.com/tsa-softwaredev-26/TSA-soft-dev-backend-2026).

@@ -102,8 +102,7 @@ server. Do not substitute the retired legacy server without explicit approval.
 - Use HTTPS/WSS ingress for public clients.
 - Back up the database, exemplars, environment files, and baseline artifacts
   outside the container volume.
-- Treat raw benchmark images and recordings as private until content, metadata,
-  and rights reviews are complete.
+- Treat raw benchmark images and recordings as private.
 
 ## Legacy compatibility
 

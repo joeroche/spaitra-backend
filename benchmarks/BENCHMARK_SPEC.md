@@ -2,8 +2,8 @@
 
 Spaitra's benchmark measures personal-object retrieval and final acceptance
 under controlled changes in distance, lighting, and background. Raw images are
-private; the dataset manifest, fixed split, scoring contract, and evaluation
-code are retained in the repository.
+private. The dataset manifest, fixed split, scoring contract, and evaluation
+code are included here.
 
 ## Dataset
 

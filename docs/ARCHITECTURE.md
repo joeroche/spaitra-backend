@@ -143,12 +143,10 @@ seeded hardening split.
 
 Each full run can produce per-image results, top-k traces, failure taxonomy,
 operating-point sweeps, fixed false-positive budget summaries, and latency
-slices. The private raw images are not committed.
+slices. The raw images are private.
 
-The last recorded full-stack frozen run completed in May 2026 on a dedicated
-GPU container, but the on-demand endpoint later became unavailable. Current
-final metrics require a fresh server rerun; local documentation does not claim
-that historical results are current.
+The last full-stack run was in May 2026 on a dedicated GPU container.
+Current metrics require a fresh server rerun.
 
 ## Deployment shape
 
@@ -192,4 +190,3 @@ deploy/runpod/                  current container deployment scripts
   present.
 - Similar objects remain the main retrieval and decision-policy challenge.
 - OCR-heavy objects depend on legible text under the captured conditions.
-- The project source license is still an explicit publication decision.
